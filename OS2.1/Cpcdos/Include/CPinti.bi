@@ -208,6 +208,19 @@ end extern
 
 declare sub fb_Sleep alias "fb_Sleep" ( byval amount as long = -1 )
 
+' Affichage par zones modifiees (CPinti/core/affichage.cpp)
+declare function cpc_ecran_debut cdecl alias "cpc_ecran_debut" ( _
+	byval travail as integer, byval visible as integer, byval forcer as integer, _
+	byval curseur as any ptr, byval x as integer, byval y as integer, _
+	byval curseur_2 as any ptr, byval x_2 as integer, byval y_2 as integer ) as integer
+declare sub cpc_ecran_fin cdecl alias "cpc_ecran_fin" ()
+declare sub cpc_ecran_invalider cdecl alias "cpc_ecran_invalider" ()
+
+' Pauses du demarrage, pour lire les messages : SET CPCDOS_PAUSES=ON (CPinti/core/attente.cpp)
+declare function cpc_pauses_demarrage cdecl alias "cpc_pauses_demarrage" () as integer
+#define pause_demarrage(temps_ms) if cpc_pauses_demarrage() then sleep temps_ms
+#define pause_multitache(temps_us) cpinti.cpinti_doevents(iif(cpc_pauses_demarrage(), temps_us, 10000))
+
 #define doevents(temps) 				cpinti.cpinti_doevents(temps)
 #define ENTRER_SectionCritique() 		cpinti.gestionnaire_tache.begin_SectionCritique()
 #define SORTIR_SectionCritique() 		cpinti.gestionnaire_tache.end_SectionCritique()

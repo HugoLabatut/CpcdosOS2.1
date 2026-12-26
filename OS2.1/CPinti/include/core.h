@@ -56,14 +56,6 @@ namespace cpinti
 		
 		/**** Variables ****/
 		
-		static bool						EVALUATION_CPU		= false;
-		static unsigned long 			NombreCycles 		= 0;
-		static unsigned long 			NombreCyles_MAX		= 0;
-		static unsigned long			InLiveCompteur 		= 0;
-		static time_t 					Temps_Depart 		= (time_t) NULL;
-		static time_t 					Temps_Actuel		= (time_t) NULL;
-		static double 		 			Temps_total 		= 0;
-		static unsigned long			saut_comptage		= 0;
 		static long						Compteur_Cycle_cpu	= 0;
 		
 		
@@ -150,6 +142,7 @@ namespace cpinti
 		bool 				supprimer_Thread			(unsigned long tid, bool force);
 
 		void 				Interruption_Timer			(long sig);
+		void 				Dormir						(unsigned long microsecondes);
 		void 				switch_context				();
 
 		unsigned long 		SCHEDULER					(unsigned long ancien);

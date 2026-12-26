@@ -1,0 +1,57 @@
+declare/ x1.somme(a, b) : LEVEL(2)
+declare/ x1.vide() : LEVEL(3)
+declare/ x1.somme(a, b, c) : LEVEL(2)
+declare/ x1.g(u, v) : LEVEL(2)
+function/ x1.somme(a, b, c)
+	return/ trois %a%-%b%-%c%
+end/ function
+function/ x1.somme(a, b)
+	return/ /C(%a% + %b%)
+end/ function
+function/ x1.vide()
+	ccp/ /set.level = 3
+	set/ X1_DEPUIS = oui
+end/ function
+function/ x1.g(u, v)
+	if/ "%u%" == "1" then:
+		set/ X1_LOC = niveau
+	else:
+		return/ sinon
+	end/ if
+	return/ alors
+	:DANS_G:
+	txt/ X1 label dans g
+end/ function
+set/ U = 4
+/F:x1.vide()
+txt/ X1 DV=%X1_DEPUIS%
+set/ VV = /F:x1.vide()
+txt/ X1 VV=[%VV%]
+set/ Z = init
+set/ Z = /F:x1.somme(1)
+txt/ X1 Z=[%Z%]
+set/ Z = /F:x1.absente(1)
+txt/ X1 Z=[%Z%]
+set/ Z = /F:x1.somme(x y,%U%%U%, "g")
+txt/ X1 Z=[%Z%]
+set/ V = 100%
+set/ Z = /F:x1.somme(%V%, 2)
+txt/ X1 Z=[%Z%]
+if/ "/F:x1.somme(1, 2)" == "3" then: txt/ X1 IFFN
+set/ L = /F:somme(20, 1)
+txt/ X1 L=[%L%]
+set/ L = /F:x1.g(1, 2)
+txt/ X1 L=[%L%]
+set/ L = /F:x1.g(2, 2)
+txt/ X1 L=[%L%]
+set/ L = /F:x1.somme(%PASLA%, 2)
+txt/ X1 L=[%L%]
+if/ "1" == "1" then: ccp/ /set.level = 3
+set/ X1_NIV = apres
+if/ "1" == "2" then: txt/ NON else: set/ Q = /F:x1.somme(5, 5)
+txt/ X1 Q=[%Q%]
+if/ "1" == "1" then: exe/ CCPC\NEXISTE.CPC
+txt/ X1 suite
+if/ "1" == "1" then: exe/ & CCPC\TESTS\RUN\X2.CPC
+txt/ X1 suite 2
+goto/ DANS_G

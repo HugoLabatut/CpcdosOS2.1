@@ -80,5 +80,6 @@
         "FONT.H": "cpp",
         "typeindex": "c"
     },
-    "cmake.configureOnOpen": false
+    "cmake.configureOnOpen": false,
+    "cmake.sourceDirectory": "E:/Projets/CpcdosOS2.1/CONTRIB/zlib"
 }

@@ -1,0 +1,32 @@
+   1 cmd TXT 'I0'
+   2 exe return 'CCPC\x5cTESTS\x5cRUN\x5cI1.CPC'
+   3 cmd TXT 'I0 apres stop'
+   4 if '1' == '2'
+   4   cmd TXT 'I0 x '
+     else
+   4   goto LAB
+   5 cmd TXT 'I0 GOTO-ELSE-IGNORE'
+   6 label LAB
+   7 declare tst.r() : LEVEL(2) level 2
+   8 function tst.r()
+   9   if '1' == '1'
+   9     return 'UN'
+  10   return 'DEUX'
+  12 set 'I_R' = call tst.r()
+  13 set 'I_A' = '0'
+  14 unknown '"1" == "2" then: set/ I_A = ' . call tst.r()
+  15 cmd TXT 'I0 A=' . $I_A
+  16 set 'I_E' = 'a=b=c'
+  17 set 'I_P' = 'x++'
+  18 set 'I_S' = '"a > b"'
+  19 if $I_E == 'a=b=c' [guard]
+  19   cmd TXT 'I0 EGAL-OK'
+  20 if '1' == '1'
+  21   cmd TXT 'I0 BLOC'
+     else
+  23   cmd TXT 'I0 NON'
+  25 cmd TXT 'I0 FIN'
+---
+4: attention: GOTO/ apres else: sur la ligne d'un IF/ est sans effet
+9: attention: RETURN/ sur la ligne d'un IF/ est sans effet
+14: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition

@@ -1,0 +1,4 @@
+if/ "%PASLA%" == "1" then:
+txt/ VE NON
+end/ if
+txt/ VE NON

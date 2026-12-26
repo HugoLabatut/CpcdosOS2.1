@@ -1,0 +1,13 @@
+txt/ F1 avec crlf
+	  txt/ F1 tab puis espaces
+txt/	F1 tabulation apres commande
+set/	F_T = ok
+txt/ F1 isole
+txt/ F1 suite LF
+txt/CLS/ F1 deux mots
+set/ F_P = 50%
+txt/ F1 [%F_P%]
+if/ "a > b" == "a > b" then: txt/ F1 PRIORITE-EGAL
+if/ "abc" ~= "b" then: txt/ F1 CONTIENT
+if/ "1" == "2" then: txt/ F1 NON else: txt/ F1 SINON-LIGNE
+txt/ F1 fin ABCDEF

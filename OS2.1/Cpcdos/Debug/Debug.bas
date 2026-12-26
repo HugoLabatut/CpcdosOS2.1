@@ -84,19 +84,39 @@ SUB DEBUG(Evenement as string, Ecran as integer, DansLeLOG as integer, Prio as i
 	' Error
 	if instr(Evenement, "E: ") = 1 Then Evenement = mid(Evenement, 3) : Prio = CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ERREUR
 	
+	' Le message sera-t-il ecrit quelque part ? Mettre en forme la date coute bien
+	'  plus cher que tout le reste, et la plupart des messages ne servent qu'au debogage
+	Dim Utile as boolean = true
+	IF Fichier = "" OR Fichier = "0" Then
+		IF Ecran <> 1 OR CPCDOS_INSTANCE.SCI_INSTANCE.IMGUI_mode = true Then Utile = false
+		IF CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Exec = TRUE AND CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Mode = TRUE Then Utile = false
+		IF Signature = CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS AND CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_DBG_DEBUG() = 0 Then Utile = false
+
+		' Journal DEBUG.LOG ou port COM
+		IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_DBG_DEBUG() > 1 OR CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_CPINTI_FD_DEBUG() > 0 Then Utile = true
+		For Boucle_COM as integer = 1 to 4
+			IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.COM_INSTANCE(Boucle_COM).Port_COM_KeyID = 1 Then Utile = true
+		Next Boucle_COM
+	End if
+
 	if AfficherDate > 0 Then
-		Evenement = "(THREAD #" & CPCDOS_INSTANCE.get_ThreadEnCours() & ") " & Evenement
-		
-		' Mettre a jour 1 fois sur 2 l'heure RTC pour optimiser le CPU
-		CPCDOS_INSTANCE.DEBUG_INSTANCE.UpdateRTC = NOT CPCDOS_INSTANCE.DEBUG_INSTANCE.UpdateRTC
-		if CPCDOS_INSTANCE.DEBUG_INSTANCE.UpdateRTC = true Then 
+		' Lire l'heure RTC une fois par battement d'horloge (55 ms). Toujours necessaire :
+		'  c'est ici que l'heure du systeme est mise a jour
+		Static Dernier_Battement as integer = -1
+		Dim Battement as integer = ccpc_k_tick()
+		if Battement <> Dernier_Battement Then
+			Dernier_Battement = Battement
 			CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_RTC()
 		End if
-		
-		ENTRER_SectionCritique()
-		L_HEURE = CPCDOS_INSTANCE.get_Heure	("HH:MM:SS")
-		LA_DATE = CPCDOS_INSTANCE.get_Date	("DD/MM/YYYY")
-		SORTIR_SectionCritique()
+
+		IF Utile = true Then
+			Evenement = "(THREAD #" & CPCDOS_INSTANCE.get_ThreadEnCours() & ") " & Evenement
+
+			ENTRER_SectionCritique()
+			L_HEURE = CPCDOS_INSTANCE.get_Heure	("HH:MM:SS")
+			LA_DATE = CPCDOS_INSTANCE.get_Date	("DD/MM/YYYY")
+			SORTIR_SectionCritique()
+		End if
 	End if
 
 	CPCDOS_INSTANCE.No_ISR = 1
@@ -449,6 +469,8 @@ SUB DEBUG(Evenement as string, Ecran as integer, DansLeLOG as integer, Prio as i
 				IF AeteAffiche = TRUE Then Exit sub
 			End if
 		End if
+		
+		CPCDOS_INSTANCE.CONSOLE_INSTANCE.Cacher_Curseur()
 		
 		IF Retour > 0 then 
 			CURLIGNE = CSRLIN : CURCOLO = POS(0)

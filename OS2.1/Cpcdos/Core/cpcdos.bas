@@ -20,6 +20,7 @@ REM =====================================================
 
 #define FBCALL
 
+#include once "pixels.bi"
 #include once "cpcdos.bi"
 
 #print
@@ -160,6 +161,33 @@ Function __Noyau_Cpcdos_OSx__.Generer_RND(Debut as double, Fin as double) as dou
 	' Cette fonction permet de generer un nombre aleratoire sur une intervalle personnalisee
 
 	Function = RND() * (Fin - Debut) + Debut
+End function
+
+Function __Noyau_Cpcdos_OSx__.Generer_Handle() as integer
+	' Cette fonction permet de donner un numero au hasard a un objet graphique, sans
+	'  jamais redonner le meme tant qu'il en reste (de 100 a 999)
+
+	static Handle_Donne(100 to 999) as byte
+	static Nombre_Donnes as integer
+	Dim Handle as integer = int(Generer_RND(100, 1000))
+
+	IF Nombre_Donnes >= 900 Then
+		' Tous donnes, on recommence
+		For Boucle as integer = 100 to 999
+			Handle_Donne(Boucle) = 0
+		Next Boucle
+		Nombre_Donnes = 0
+	End if
+
+	while Handle_Donne(Handle) = 1
+		Handle = Handle + 1
+		IF Handle > 999 Then Handle = 100
+	wend
+
+	Handle_Donne(Handle) = 1
+	Nombre_Donnes = Nombre_Donnes + 1
+
+	return Handle
 End function
 
 #print * Indicateur de charge
@@ -1517,31 +1545,8 @@ Function __Noyau_Cpcdos_OSx__.compter_Caractere(ByVal Source as String, ByVal Ca
 		Exit function
 	End if
 
-	Dim Taille_Source 		as integer = LEN(Source)
-	Dim Taille_Caracteres	as integer = LEN(Caracteres)
-	Dim POS_Caract 			as integer
-	Dim Comptage			as integer = 0
-	
-	Dim DEBUT				as String
-	Dim FIN					as String
-
-	For Boucle as integer = 1 to Taille_Source
-		POS_Caract = Instr(Source, Caracteres)
-		
-		IF POS_Caract > 0 Then
-			Comptage = Comptage + 1
-			DEBUT = MID(Source, 1, POS_Caract - 1)
-			FIN = MID(Source, POS_Caract + Taille_Caracteres)
-		Else
-			Source = DEBUT & FIN
-			exit for
-		End if
-		' Assemblage
-		Source = DEBUT & FIN
-	Next boucle
-	
-
-	compter_Caractere = Comptage
+	' Source est une copie : elle peut etre modifiee
+	compter_Caractere = cpc_compter(strptr(Source), len(Source), strptr(Caracteres), len(Caracteres))
 End Function
 
 
@@ -1748,6 +1753,10 @@ End Function
 
 
 
+' Contenu du fichier INI en cours de lecture complete, pour ne pas le relire a chaque cle
+Dim shared INI_cache_fichier	as string
+Dim shared INI_cache_contenu	as string
+
 function __Noyau_Cpcdos_OSx__.Read_INI_value (Fichier_source as string, Section as string, Cle as string) as string
     ' Cette fonction permet de lire dans un fichier INI
 
@@ -1766,8 +1775,11 @@ function __Noyau_Cpcdos_OSx__.Read_INI_value (Fichier_source as string, Section 
 		End if
 	End if
 	
-	if Fichier_Existe(Fichier_source) = true then
-		Dim Buffer_Fichier as String = Lire_fichier_complet(Fichier_source)
+	Dim En_cache as boolean = (INI_cache_fichier <> "") AND (INI_cache_fichier = Fichier_source)
+
+	if En_cache orelse Fichier_Existe(Fichier_source) = true then
+		Dim Buffer_Fichier as String
+		if En_cache then Buffer_Fichier = INI_cache_contenu else Buffer_Fichier = Lire_fichier_complet(Fichier_source)
 		Dim Position_FIN as integer
 		Dim Position_Debut as integer = 1
 			
@@ -1814,6 +1826,13 @@ Function __Noyau_Cpcdos_OSx__.Load_list_format(source as String) as boolean
 		DEBUG("[CPCDOS] Load_list_format() Updating file format list from '" & source & "' ...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ACTION, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, CPCDOS_INSTANCE.SYSTEME_INSTANCE.RetourVAR_PNG)
 	End if
 	
+	' Lire le fichier une seule fois pour toutes les cles
+	INI_cache_fichier = ""
+	if Fichier_Existe(source) = true then
+		INI_cache_contenu = Lire_fichier_complet(source)
+		INI_cache_fichier = source
+	End if
+
 	' Recperer les proprietes du DOSSIER
 	FORMAT_Extention	(0) = "NULL"
 	FORMAT_Programme	(0) = "NULL"
@@ -1845,6 +1864,9 @@ Function __Noyau_Cpcdos_OSx__.Load_list_format(source as String) as boolean
 	FORMAT_Description	(24) = Read_INI_value(source, "EXT_DEF", "DESCRIPTION")
 	FORMAT_Icones_min	(24) = Read_INI_value(source, "EXT_DEF", "ICON_MIN")
 	FORMAT_Icones_max	(24) = Read_INI_value(source, "EXT_DEF", "ICON_MAX")
+
+	INI_cache_fichier = ""
+	INI_cache_contenu = ""
 	
 
 	DEBUG("[OK]", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_OK, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, CPCDOS_INSTANCE.SYSTEME_INSTANCE.RetourVAR_PNG)

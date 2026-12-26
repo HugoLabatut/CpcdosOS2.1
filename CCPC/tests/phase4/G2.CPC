@@ -1,0 +1,11 @@
+// G2 : gestionnaire des taches, bureau demarre
+demarrer/
+ccp/ /pause 1000
+ccp/ /pause 1000
+/F:display_taskmgr()
+set/ I = 0
+:W:
+ccp/ /pause 1000
+set/ I++
+if/ "%I%" < "15" then: goto/ W
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:taskmgr_refresh_list()

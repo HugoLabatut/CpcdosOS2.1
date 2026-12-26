@@ -1,0 +1,7 @@
+set/ N2 = deux
+ccp/ /set.level = 3
+set/ N3 = trois
+txt/ V6 [%N3%]
+set/ N2 = modif
+txt/ V6 [%N2%]
+txt/ V6 SUITE

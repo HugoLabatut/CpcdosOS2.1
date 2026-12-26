@@ -423,7 +423,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_INDEX_ = get_Emplacement_Libre(Type_De_GUI)
 			
 			' Associer son numero de handle unique de la fenetre
-			_Proprietes.TEMP_GUI__FENETRE.Identification_Objet.handle	= CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__FENETRE.Identification_Objet.handle	= CPCDOS_INSTANCE.Generer_Handle()
 
 			' SI c'est un taskbar
 			if _Proprietes.TEMP_GUI__FENETRE.PROP_TYPE.TaskBar > 0 Then
@@ -507,7 +507,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__BOUTON.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__BOUTON.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__BOUTON.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__BOUTON(_INDEX_) = _Proprietes.TEMP_GUI__BOUTON
@@ -634,7 +634,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 				
 			else
 				' Associer son handle a celui du processus parent
-				_Proprietes.TEMP_GUI__PICTUREBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+				_Proprietes.TEMP_GUI__PICTUREBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 			End if
 			
 			' Transferer les proprietes temporaires dans les proprietes definitives
@@ -694,7 +694,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__TEXTBLOCK.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__TEXTBLOCK.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__TEXTBLOCK.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__TEXTBLOCK(_INDEX_) = _Proprietes.TEMP_GUI__TEXTBLOCK
@@ -753,7 +753,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__TEXTBOX.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__TEXTBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__TEXTBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__TEXTBOX(_INDEX_) = _Proprietes.TEMP_GUI__TEXTBOX
@@ -812,7 +812,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__PROGRESSBAR.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__PROGRESSBAR.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__PROGRESSBAR.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__PROGRESSBAR(_INDEX_) = _Proprietes.TEMP_GUI__PROGRESSBAR
@@ -871,7 +871,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__CHECKBOX.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__CHECKBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__CHECKBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__CHECKBOX(_INDEX_) = _Proprietes.TEMP_GUI__CHECKBOX
@@ -930,7 +930,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__EXPLORER.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__EXPLORER.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__EXPLORER.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__EXPLORER(_INDEX_) = _Proprietes.TEMP_GUI__EXPLORER
@@ -991,7 +991,7 @@ Function _SCI_Cpcdos_OSx__.CPC__GUI_Init_obj(Type_De_GUI as Integer, _Proprietes
 			_Proprietes.TEMP_GUI__LISTBOX.Identification_Objet.Index_Enfant = _INDEX_
 			
 			' Associer son handle a celui du processus parent
-			_Proprietes.TEMP_GUI__LISTBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_RND(100, 999)
+			_Proprietes.TEMP_GUI__LISTBOX.Identification_Objet.handle = CPCDOS_INSTANCE.Generer_Handle()
 		
 			' Transferer les proprietes temporaires dans les proprietes definitives
 			this.INST_INIT_GUI.GUI__LISTBOX(_INDEX_) = _Proprietes.TEMP_GUI__LISTBOX

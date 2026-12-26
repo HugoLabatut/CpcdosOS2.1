@@ -1,0 +1,6 @@
+// G5 : visionneuse, console et explorateur, bureau demarre
+demarrer/
+exe/ & KRNL/CONFIG/EXT/IMG_VIEW.CPC OS/MEDIA/GUI/ico_copy.png
+exe/ & KRNL/CONFIG/ENV_GUI/CONSOLE.CPC
+/F:GUI.EXPLORER(KRNL)
+txt/ fin G5

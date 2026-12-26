@@ -1,0 +1,85 @@
+#	CCPC-TRACE v1	2026-12-21 10:23:22	
+L	KRNL\KRNL.CPC	100	EXE/ & CCPC\TESTS\RUN\F2.CPC
+C	exe/	2	EXE/ & CCPC\TESTS\RUN\F2.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\F2.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\F2.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:23:22
+V	2	_EXE_DATE_	2026-12-21 10:23:22
+L	CCPC\TESTS\RUN\F2.CPC	1	txt/ F2 debut
+C	txt/	2	txt/ F2 debut
+L	CCPC\TESTS\RUN\F2.CPC	2	exe/ & CCPC\TESTS\RUN\F1.CPC
+C	exe/	2	exe/ & CCPC\TESTS\RUN\F1.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\F1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\F1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:23:22
+V	2	_EXE_DATE_	2026-12-21 10:23:22
+L	CCPC\TESTS\RUN\F1.CPC	1	txt/ F1 avec crlf
+C	txt/	2	txt/ F1 avec crlf
+L	CCPC\TESTS\RUN\F1.CPC	2	  txt/ F1 tab puis espaces
+C	txt/	2	txt/ F1 tab puis espaces
+L	CCPC\TESTS\RUN\F1.CPC	3	txt/\tF1 tabulation apres commande
+C	txt/	2	txt/\tF1 tabulation apres commande
+L	CCPC\TESTS\RUN\F1.CPC	4	set/\tF_T = ok
+C	set/	2	set/\tF_T = ok
+V	2	F_T	ok
+L	CCPC\TESTS\RUN\F1.CPC	5	txt/ F1 isole\ntxt/ F1 suite LF
+C	txt/	2	txt/ F1 isole\ntxt/ F1 suite LF
+L	CCPC\TESTS\RUN\F1.CPC	6	txt/CLS/ F1 deux mots
+C	cls/	2	txt/CLS/ F1 deux mots
+L	CCPC\TESTS\RUN\F1.CPC	7	set/ F_P = 50%
+C	set/	2	set/ F_P = 50%
+V	2	F_P	50%
+L	CCPC\TESTS\RUN\F1.CPC	8	txt/ F1 [%F_P%]
+C	txt/	2	txt/ F1 [50%]
+L	CCPC\TESTS\RUN\F1.CPC	9	if/ "a > b" == "a > b" then: txt/ F1 PRIORITE-EGAL
+C	if/	2	if/ "a > b" == "a > b" then: txt/ F1 PRIORITE-EGAL
+L	CCPC\TESTS\RUN\F1.CPC	10	if/ "abc" ~= "b" then: txt/ F1 CONTIENT
+C	if/	2	if/ "abc" ~= "b" then: txt/ F1 CONTIENT
+C	txt/	2	txt/ F1 CONTIENT
+L	CCPC\TESTS\RUN\F1.CPC	11	if/ "1" == "2" then: txt/ F1 NON else: txt/ F1 SINON-LIGNE
+C	if/	2	if/ "1" == "2" then: txt/ F1 NON else: txt/ F1 SINON-LIGNE
+C	txt/	2	txt/ F1 SINON-LIGNE
+L	CCPC\TESTS\RUN\F1.CPC	12	txt/ F1 fin ABCD
+C	txt/	2	txt/ F1 fin ABCD
+R	&RETOUR		
+L	CCPC\TESTS\RUN\F2.CPC	3	txt/ F2 retour
+C	txt/	2	txt/ F2 retour
+L	CCPC\TESTS\RUN\F2.CPC	4	set/ F_L = 1
+C	set/	2	set/ F_L = 1
+V	2	F_L	1
+L	CCPC\TESTS\RUN\F2.CPC	5	exe/ CCPC\TESTS\RUN\F2.CPC /FN:f2.fn(%F_L%)
+C	exe/	2	exe/ CCPC\TESTS\RUN\F2.CPC /FN:f2.fn(%F_L%)
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\F2.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\F2.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:23:23
+V	2	_EXE_DATE_	2026-12-21 10:23:23
+C	set/	1	SET/ A = 
+V	1	A	
+L	CCPC\TESTS\RUN\F2.CPC	8	txt/ F2 dans fn %a%
+C	txt/	1	txt/ F2 dans fn 
+L	CCPC\TESTS\RUN\F2.CPC	9	end/ function
+C	end/	2	end/ function
+R	FONCTION:FIN		
+R	&NONRETOUR		
+R	&RETOUR		
+L	KRNL\KRNL.CPC	101	CCP/ /TRACE = 0
+C	ccp/	2	CCP/ /TRACE = 0
+#	CCPC-TRACE fin	2026-12-21 10:23:23	

@@ -1,0 +1,11 @@
+// G6 : les evenements du gestionnaire des taches, appeles comme le fait le noyau
+demarrer/
+/F:display_taskmgr()
+ccp/ /pause 1000
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:listbox_gui.MouseEnter()
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:listbox_gui.selected(un element,5)
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:taskmgr_refresh_btn.MouseClick()
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:taskmgr_win.Resize(1)
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:taskmgr_kill_btn.MouseClick()
+exe/ & KRNL/CONFIG/ENV_GUI/TASKMGR.CPC /FN:taskmgr_win.WindowClosed()
+txt/ fin G6

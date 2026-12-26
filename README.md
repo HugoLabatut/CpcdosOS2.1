@@ -22,8 +22,37 @@ Windows | [![Build status](https://ci.appveyor.com/api/projects/status/nfkdxmis9
 - Create a pull-request. AppVeyor will make sure that everything is fine. The repository owners will check if everything works as expected, if so, they'll merge your contribution as soon as possible!
 
 ## How to compile
+### With GNU Make (recommended)
+ - You need a **DJGPP + FreeBASIC** toolchain. The one shipped with [CWC](https://github.com/VLiance/Cwc) works (`Toolchain\VLianceTool\DJGPP_RT\DJGPP_RT-10.2.0.4`).
+ - You also need **GNU Make** and a POSIX shell (MSYS2, Git Bash + make, or Linux).
+ - If your toolchain is not at the default path set in `config.mk`, create `config.local.mk` containing: `DJGPP_ROOT = C:/path/to/DJGPP_RT-10.2.0.4`
+ - From the repository root:
+   - `make config` checks the setup;
+   - `make -j4` builds `out/CPCLDR.EXE`;
+   - `make install` copies the binary to `bin/`. Add `INSTALL_DIR=...` to target another folder, such as the VM disk.
+ - Objects and libraries go to `out/`. The `.a` files tracked in the repository are left untouched.
+
+### With CWC (legacy)
  - Download and install the latest version of [CWC](https://github.com/VLiance/Cwc)
  - Then simply run `OS2.1\_Make_CpcDos_.cwMake` _associated with CWC_ file
+
+### Run Cpcdos in QEMU
+No disk to mount, and VMware is not needed.
+ - Install [QEMU](https://www.qemu.org/download/#windows) and Python 3. On Windows, enable the "Windows Hypervisor Platform" feature, otherwise emulation is very slow.
+ - In `config.local.mk`, set the VMware disk of an existing Cpcdos VM: `VMDK = C:/path/to/disk.vmdk`. It is only read, then copied to `vm/cpcdos.img`.
+ - `make qemu` builds the kernel if needed, copies it into the image and boots Cpcdos.
+ - `make vm-put SRC=bin/KRNL/KRNL.CPC DEST=/CPCDOS/KRNL/KRNL.CPC` copies a file into the image, `make vm-get` does the reverse. Close QEMU first.
+ - `make vm-trace SCRIPT=my_script.CPC` runs a script and saves its trace in `out/`.
+ - `make vm-compare SCRIPT=my_script.CPC` compares the original interpreter with the CCPC virtual machine. Cpcdos uses the VM; `CCP/ /ENGINE = LEGACY` goes back to the original interpreter, and `make LEGACY=0` builds a kernel without it.
+ - `make pixels-test` checks in QEMU that the assembly pixel loops produce the same images as their C reference and the original FreeBASIC code, then prints their speed.
+ - `make qemu` exposes the disk as SATA, which reads much faster. To go back to IDE, set `QEMU_DISK` in `config.local.mk` (see `config.mk`).
+ - To start again from the original disk: delete `vm/cpcdos.img`, then run `make vm-image`.
+ - With Windows acceleration, a reboot requested from Cpcdos (`SYS/ /REBOOT`) closes QEMU. Run `make qemu` again.
+ - The kernel reads time from the CPU cycle counter. If you hit a clock problem, `SET CPCDOS_CLOCK=DOS` before `CPCLDR.EXE` goes back to the DOS clock.
+ - The kernel halts the CPU when it has nothing to do. `SET CPCDOS_IDLE=OFF` before `CPCLDR.EXE` turns this off.
+ - The desktop only sends changed lines to the screen. `SET CPCDOS_ZONES=OFF` before `CPCLDR.EXE` sends the whole screen every frame.
+
+### Then
  - Make sure you have an [editable] virtual machine (https://github.com/VLiance/VW_Viewer) or a bootable drive with Cpcdos installed (Cpcdos Tutorial [No1](https://www.youtube.com/user/cpcdososx) [No2](https://www.youtube.com/channel/UCkFCPxJF7ZzmWxW4i5WavCA/videos))
  It is recommended to use [VMware workstation player 16](https://my.vmware.com/fr/web/vmware/downloads/details?downloadGroup=PLAYER-1610&productId=1039&rPId=55794) make sure that you don't have the pro version on your machine, as you may have less options to configure your network card.
    Feel free to use an older Cpcdos VM already configured to make the update process easier.

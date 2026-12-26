@@ -1,0 +1,28 @@
+set/ T0 = %CPC.TIMER%
+ccp/ /trace = 0
+set/ I = 0
+:B:
+set/ I++
+if/ "%I%" < "300" then: goto/ B
+ccp/ /trace = 1
+set/ T1 = %CPC.TIMER%
+declare/ w3.f(a) : LEVEL(2)
+function/ w3.f(a)
+	return/ [%a%]
+end/ function
+ccp/ /trace = 0
+set/ I = 0
+:D:
+set/ R = /F:w3.f(%I%)
+set/ I++
+if/ "%I%" < "60" then: goto/ D
+ccp/ /trace = 1
+set/ T2 = %CPC.TIMER%
+ccp/ /trace = 0
+set/ I = 0
+:E:
+set/ R = /C(%I% * 2 + 1)
+set/ I++
+if/ "%I%" < "300" then: goto/ E
+ccp/ /trace = 1
+set/ T3 = %CPC.TIMER%

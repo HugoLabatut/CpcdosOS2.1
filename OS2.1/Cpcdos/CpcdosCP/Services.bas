@@ -40,6 +40,57 @@
 #define _scope2 do
 #define _end_scope2 loop while 0
 
+#print * Trace CCPC
+Sub _SHELL_Cpcdos_OSx__.CCP_Trace(byval Type_EVT as String, byval Champ_1 as String, byval Champ_2 as String, byval Champ_3 as String)
+	' Mode trace CCPC (phase 0, voir CCPC/LANGAGE.md section 12)
+	'  Ecrit une ligne "TYPE<TAB>champ1<TAB>champ2<TAB>champ3" dans TRACE.LOG
+	'  CR, LF et TAB des champs sont echappes en \r \n \t
+	'  Types : L (ligne lue par EXE/), C (commande reconnue), V (ecriture variable), R (retour)
+
+	IF this.TRACE_ACTIF = 0 Then Exit Sub
+	IF this.TRACE_ACTIF = 2 AND NOT Type_EVT = "V" AND NOT Type_EVT = "#" Then Exit Sub
+
+	Dim Champs(1 to 3) 	as String
+	Dim Resultat 		as String
+	Dim Caractere 		as integer
+
+	Champs(1) = Champ_1
+	Champs(2) = Champ_2
+	Champs(3) = Champ_3
+
+	Resultat = Type_EVT
+
+	For Index_Champ as integer = 1 to 3
+		Resultat &= CHR(09)
+		For Index_Car as integer = 1 to Len(Champs(Index_Champ))
+			Caractere = ASC(Champs(Index_Champ), Index_Car)
+			IF Caractere = 13 Then
+				Resultat &= "\r"
+			ElseIF Caractere = 10 Then
+				Resultat &= "\n"
+			ElseIF Caractere = 09 Then
+				Resultat &= "\t"
+			Else
+				Resultat &= CHR(Caractere)
+			End if
+		Next Index_Car
+	Next Index_Champ
+
+	ENTRER_SectionCritique()
+
+	Dim Fichier_Trace as integer = FreeFile
+	Open "TRACE.LOG" for Append as #Fichier_Trace
+		Print #Fichier_Trace, Resultat
+	Close #Fichier_Trace
+
+	SORTIR_SectionCritique()
+End Sub
+
+Function _SHELL_Cpcdos_OSx__.En_Section_Critique() as boolean
+	' CCP/ /BEGIN_CRITICAL_SECTION : les scripts ne rendent plus la main
+	return this.SECTION_CRITIQUE
+End Function
+
 #print * Syntaxe checker
 Function _SHELL_Cpcdos_OSx__.CCP_Verifier_Syntaxe(Commande as String, PositionCommande as Integer) as Integer
 	' Cette fonction permet de tester si il ya un "caractere intru" entre la ligne de debut et
@@ -1870,74 +1921,34 @@ End function
 
 Function _SHELL_Cpcdos_OSx__.Gest_variables_ENREG (Nom_Var as string, donnees as string, niveau as integer, Auth_Kernel as uinteger, Auth_OS as uinteger, Auth_Utilisateur as uinteger, Auth_PID as uinteger, Auth_TID as uinteger) as integer
 	' Cette fonction permet d'enregistrer dans la memoire une variable avec une donnee et un niveau
-	' Nom 			= Nom de la variablea creer / modifier
+	' Nom_Var		= Nom de la variable a creer / modifier
 	' donnees		= Contenu a transmettre dans la memoire
-	' niveau		= Niveau a attribuer
+	' niveau		= Niveau a attribuer, si elle n'existe pas deja a un autre niveau
 	' Auth_	= Cle d'authentification binaire pour le flux d'attribution des donnees
-	'		Retourne l'index de la variable cree/modifie
-
-	Dim Verifier_Existence 	as integer = 0
-	Dim Index_A_Enregistrer as integer = 0
-	Dim Resultat 			as double  = 0
-	dim Nom 				as string
+	'		Retourne 1 si la variable est creee/modifiee
+	'  Les variables sont dans la VM CCPC, communes aux deux moteurs (CCPC/src/vm/vars.c)
 
 	' Mettre en majuscules
 	Nom_Var = UCASE(Nom_Var)
 
-	' Verifier sa presence et renvoyer le niveau + index du tableau
-	Resultat = Gest_variables_Verif (Nom_Var, 0, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID) ' Verifier l'existence. REMARQUE : 0 a la place de niveau pour chercher de 5 -> 1
-
-	' on extrait les deux informations
-	Verifier_Existence = int(Resultat)
-
-	' Verifier sa presence
-	IF Verifier_Existence > 0 then
-		' On extrait le niveau
-		niveau = (Resultat - Verifier_Existence) * 10^2
-
-		' Si la variable existe alors on reetulise la meme index
-		Index_A_Enregistrer = Verifier_Existence
-	ELSE
-		' Si elle existe pas, on cherche un emplacement libre
-		Index_A_Enregistrer = Gest_variables_Libre(niveau)
-	END IF
-	
-	' Si l'index est plus grand que le precedent, on memorise la plus grande
-	if this.MEMOIRE_CCP.INDEX_Max(niveau) < Index_A_Enregistrer Then this.MEMOIRE_CCP.INDEX_Max(niveau) = Index_A_Enregistrer
-
-	' On genere la cle binaire kernel, os, user, PID finale avec le nom de variable qui correspond
-	Nom = UCASE(STR(Bin(Auth_Kernel, 4)) & STR(Bin(Auth_OS, 4)) & STR(Bin(Auth_Utilisateur, 8)) & STR(Bin(Auth_PID, 8)) & STR(Bin(Auth_TID, 12))) & "<-" & UCASE(Nom_Var) ' Variables automatiquement mises en majuscules
-
-	' Une fois qu'on a la future emplacement, on enregistre!
-	IF niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Index_A_Enregistrer) = Nom
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer) = donnees
-	ELSEIF niveau = 2 Then ' >>>> Niveau Application
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Index_A_Enregistrer) = Nom
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_Donnees(Index_A_Enregistrer) = donnees
-	ELSEIF niveau = 3 Then ' >>>> Niveau utilisateur
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Index_A_Enregistrer) = Nom
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_Donnees(Index_A_Enregistrer) = donnees
-	ELSEIF niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Index_A_Enregistrer) = Nom
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_Donnees(Index_A_Enregistrer) = donnees
-	ELSEIF niveau = 5 Then ' >>>> Niveau Kernel
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Index_A_Enregistrer) = Nom
-		this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_Donnees(Index_A_Enregistrer) = donnees
-	ELSE
-		' Si le niveau est pas communique, alors la il y a un gros bug dans la gestion de la memoire RAM
-		'  pas chercher plus loin, redemarrer la machine!
+	IF niveau < 1 OR niveau > 5 Then
 		Dim Message_erreur as string = ERRAVT("ERR_011", 0)
 		IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
-			DEBUG("[CpcdosC+] " & Message_erreur & " Gest_variables_ENREG() : Niveau CCP non trouve. Redemarrez votre machine", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ERREUR, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
+			DEBUG("[CpcdosC+] " & Message_erreur & " Gest_variables_ENREG() : Niveau CCP non trouve. Redemarrez votre machine", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ERREUR, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")
 		else
-			DEBUG("[CpcdosC+] " & Message_erreur & " Gest_variables_ENREG() : CCP level not found. Please restart your computer.", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ERREUR, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
+			DEBUG("[CpcdosC+] " & Message_erreur & " Gest_variables_ENREG() : CCP level not found. Please restart your computer.", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ERREUR, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")
 		end if
-		
-	END IF
+		return 0
+	End if
 
-	' On retourne 1 = OK!
-	Gest_variables_ENREG = Index_A_Enregistrer
+	' Retourne le niveau effectif
+	niveau = ccpc_k_set(strptr(Nom_Var), strptr(donnees), len(donnees), niveau, CPCDOS_INSTANCE.Generer_cle(Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID))
+	IF niveau = 0 Then return 0
+
+	' Trace CCPC : ecriture de variable (niveau effectif apres resolution)
+	IF this.TRACE_ACTIF > 0 Then CCP_Trace("V", Str(niveau), Nom_Var, donnees)
+
+	return 1
 End Function
 
 Function _SHELL_Cpcdos_OSx__.CCP_Lire_Variable(Nom as string, niveau as integer, _CLE_ as double) as string
@@ -1957,228 +1968,34 @@ End Function
 
 Function _SHELL_Cpcdos_OSx__.Gest_variables_LIRE (Nom as string, niveau as integer, Auth_Kernel as uinteger, Auth_OS as uinteger, Auth_Utilisateur as uinteger, Auth_PID as uinteger, Auth_TID as uinteger) as string
 	' Cette fonction permet de lire le contenu d'une variable en fonction de son niveau
-	' Nom 			= Nom de la variable a lire
-	' niveau		= Niveau actuel de la variable
-	'		Retourne le contenu de la variable
-	
-	dim displ_debug as boolean = false
-	if Nom = "CPC_SYS.NET.USERAGENT" Then displ_debug = true
-	
-	Dim Verifier_Existence 			as Integer
-	
-	Dim B_niveau 					as integer
-	Dim Cle_Auth_Recup_Kernel 		as uinteger
-	Dim Cle_Auth_Recup_OS 			as uinteger
-	Dim Cle_Auth_Recup_Utilisateur 	as uinteger
-	Dim Cle_Auth_Recup_PID 			as uinteger
-	Dim Cle_Auth_Recup_TID 			as uinteger
-	
-	Dim ResultatVR 					as double
-	
-	Dim Retour 						as string
+	' Nom 			= Nom de la variable a lire. "T[x]" : x est un nombre ou une variable
+	' niveau		= Niveau actuel : une variable d'un niveau inferieur est invisible
+	'		Retourne le contenu de la variable, ou _CONTENU_IMPROPABLE
+
+	Dim Donnees as ZString ptr
+	Dim Taille as integer
 
 	' Nom de variable mise en majuscules
 	Nom = UCASE(Nom)
-	
-	
-	' ====================== TABLEAU ======================
-	' Si c'est un tableau et ce qui a entre les parentheses n'est pas un chiffres
-	'  mais une varaible, alors on remplace ce nom de variable par son contenu
-	Dim PremiereParenthese as integer = INSTR(Nom, "[")
-	
-	IF PremiereParenthese > 0 Then
-		Dim DeuxiemeParenthese as integer = INSTRREV(Nom, "]")
-		' Si la premi�re parenthese '(' est bien avant la deuxieme ')'
-		if PremiereParenthese < DeuxiemeParenthese Then 
-			Dim Variable_a_Chercher as String
-			Dim Resultat_RechercheVariable as String
-			
-			' Recuperer le nom
-			Variable_a_Chercher = MID(Nom, PremiereParenthese + 1, (DeuxiemeParenthese) - (PremiereParenthese + 1))
 
-			' C'est pas une valeur
-			IF NOT STR(VAL(Variable_a_Chercher)) = Variable_a_Chercher Then
-
-				' Rechercher le contenu de la variable
-				Resultat_RechercheVariable = Gest_variables_LIRE(Variable_a_Chercher, niveau, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-				
-				' Si la variable n'existe pas
-				if Resultat_RechercheVariable = CPCDOS_INSTANCE._CONTENU_IMPROPABLE Then 
-					Dim Message_erreur as String = ERRAVT("AVT_008", 0)
-					IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
-						DEBUG("[CpcdosC+] " & Message_erreur & " Le tableau " & CHR(34) & "%" & Nom & "%" & CHR(34) & ".", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-					Else
-						DEBUG("[CpcdosC+] " & Message_erreur & " The array " & CHR(34) & "%" & Nom & "%" & CHR(34) & ".", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-					End if
-					' Variable introuvable
-					Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-					SORTIR_SectionCritique()
-					exit function
-				Else
-					' Si elle existe, on remplace le contenu des parentheses
-					Nom = MID(Nom, 1, PremiereParenthese) & Resultat_RechercheVariable & MID(Nom, DeuxiemeParenthese)
-				End if
-			End if
+	IF INSTR(Nom, "[") > 0 AND INSTR(Nom, "[") >= INSTRREV(Nom, "]") Then
+		Dim Message_erreur as String = ERRAVT("AVT_073", 0)
+		IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
+			DEBUG("[AVT_073]:" & Message_erreur & " votre nom de variable '" & Nom & "'", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")
 		Else
-			Dim Message_erreur as String = ERRAVT("AVT_073", 0)
-			IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
-				DEBUG("[AVT_073]:" & Message_erreur & " votre nom de variable '" & Nom & "'", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-			Else
-				DEBUG("[AVT_073]:" & Message_erreur & " your variable name '" & Nom & "'", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-			End if
-			Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-			SORTIR_SectionCritique()
-			exit function
+			DEBUG("[AVT_073]:" & Message_erreur & " your variable name '" & Nom & "'", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")
 		End if
+		return CPCDOS_INSTANCE._CONTENU_IMPROPABLE
 	End if
 
-	' ====================== FIN TABLEAU ======================
+	Taille = ccpc_k_get(strptr(Nom), niveau, CPCDOS_INSTANCE.Generer_cle(Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID), @Donnees)
 
-	
-	
-	' Teste la presence de la variable qui nous renvoie le niveau + l'index du tableau
-	ResultatVR = Gest_variables_Verif (Nom, 0, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-	
-	
-	' on extrait les deux informations
-	Verifier_Existence = int(ResultatVR)
-	
-	
-	
-	' On teste son existence
-	if Verifier_Existence > 0 then
-		' Recuperation du niveau de la variable
-		B_niveau = (ResultatVR - Verifier_Existence) * 10^2
-	else
-		' Variable introuvable
-		Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-		SORTIR_SectionCritique()
-		exit function
-	end if
-	
+	IF Taille < 0 Then return CPCDOS_INSTANCE._CONTENU_IMPROPABLE
+	IF Taille = 0 Then return ""
 
-	
-	' Le niveau est en dessous de cette actuelle, C'EST PRIVE ! Donc on quitte
-	if Niveau > B_niveau then Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE : SORTIR_SectionCritique() : exit function
-	
-
-	' On recupere le numero d'identification du kernel vis a vis du flux de donnees utilisateur
-	' Ce qui permettera d'eviter les "interferences entre les variables CpcdosC+"
-	IF B_niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions (Dans l'application)
-		IF Verifier_Existence > 0 then
-			Retour = this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Verifier_Existence)
-			Cle_Auth_Recup_Kernel = CPCDOS_INSTANCE.get_id_kernel(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_OS = CPCDOS_INSTANCE.get_id_OS(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_Utilisateur = CPCDOS_INSTANCE.get_id_Utilisateur(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_PID = CPCDOS_INSTANCE.get_id_PID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_TID = CPCDOS_INSTANCE.get_id_TID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-				niveau = 1
-		END IF
-	ELSEIF B_niveau = 2 Then ' >>>> Niveau Application
-		IF Verifier_Existence > 0 then
-			Retour = this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_Donnees(Verifier_Existence)
-			Cle_Auth_Recup_Kernel = CPCDOS_INSTANCE.get_id_kernel(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_OS = CPCDOS_INSTANCE.get_id_OS(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_Utilisateur = CPCDOS_INSTANCE.get_id_Utilisateur(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_PID = CPCDOS_INSTANCE.get_id_PID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_TID = CPCDOS_INSTANCE.get_id_TID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Verifier_Existence), "<-")-1)))
-				niveau = 2
-		END IF
-	ELSEIF B_niveau = 3 Then ' >>>> Niveau utilisateur
-		IF Verifier_Existence > 0 then
-			Retour = this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_Donnees(Verifier_Existence)
-			Cle_Auth_Recup_Kernel = CPCDOS_INSTANCE.get_id_kernel(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_OS = CPCDOS_INSTANCE.get_id_OS(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_Utilisateur = CPCDOS_INSTANCE.get_id_Utilisateur(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_PID 			= 0
-			Cle_Auth_Recup_TID			= 0
-			'Cle_Auth_Recup_PID = GET_Auth_PID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Verifier_Existence), "<-")-1)))
-			niveau = 3
-		END IF
-	ELSEIF B_niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-		IF Verifier_Existence > 0 then
-			Retour = this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_Donnees(Verifier_Existence)
-			Cle_Auth_Recup_Kernel = CPCDOS_INSTANCE.get_id_kernel(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_OS = CPCDOS_INSTANCE.get_id_OS(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_Utilisateur 	= 0
-			Cle_Auth_Recup_PID 			= 0
-			Cle_Auth_Recup_TID			= 0
-			'Cle_Auth_Recup_Utilisateur = GET_Auth_Utilisateur(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Verifier_Existence), "<-")-1)))
-			'Cle_Auth_Recup_PID = GET_Auth_PID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Verifier_Existence), "<-")-1)))
-			niveau = 4
-		END IF
-	ELSEIF B_niveau = 5 Then ' >>>> Niveau Kernel
-		IF Verifier_Existence > 0 then
-			Retour = this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_Donnees(Verifier_Existence)
-			Cle_Auth_Recup_Kernel = CPCDOS_INSTANCE.get_id_kernel(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom _
-				(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Verifier_Existence), "<-")-1)))
-			Cle_Auth_Recup_OS 			= 0
-			Cle_Auth_Recup_Utilisateur 	= 0
-			Cle_Auth_Recup_PID 			= 0
-			Cle_Auth_Recup_TID			= 0
-			'Cle_Auth_Recup_OS = GET_Auth_OS(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Verifier_Existence), "<-")-1)))
-			'Cle_Auth_Recup_Utilisateur = GET_Auth_Utilisateur(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Verifier_Existence), "<-")-1)))
-			'Cle_Auth_Recup_PID = GET_Auth_PID(val("&B" & MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom _
-			'	(Verifier_Existence), 1, instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Verifier_Existence), "<-")-1)))
-			niveau = 5
-		END IF
-	END IF
-	
-	IF Verifier_Existence > 0 Then
-		' temporaire! On fait un test conditionnel pour savoir si les deux cles d'authenficication obtenues
-		' correspondent au processus
-		' niveau 5
-		
-		IF niveau = 5 Then Gest_variables_LIRE = Retour : SORTIR_SectionCritique() : Exit function
-		IF Cle_Auth_Recup_Kernel = Auth_Kernel Then ' Le kernel est autorise
-			' niveau 4
-			IF niveau = 4 Then Gest_variables_LIRE = Retour : SORTIR_SectionCritique() : Exit function
-			IF Cle_Auth_Recup_OS = Auth_OS Then ' L'OS est autorise
-				' niveau 3
-				IF niveau = 3 Then Gest_variables_LIRE = Retour : SORTIR_SectionCritique() : Exit function
-				IF Cle_Auth_Recup_Utilisateur = Auth_Utilisateur Then ' L'utilisateur est autorise
-					' Niveau 2
-					IF niveau = 2 Then Gest_variables_LIRE = Retour : SORTIR_SectionCritique() : Exit function
-					IF Cle_Auth_Recup_PID = Auth_PID Then ' L'application / processus est autorise
-						' OK ! niveau 1
-						if Cle_Auth_Recup_TID = Auth_TID Then Gest_variables_LIRE = Retour : SORTIR_SectionCritique() : Exit function
-					Else
-						Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-					End if
-				Else
-					Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-				End if
-			Else
-				Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-			End if
-		Else
-			Gest_variables_LIRE = CPCDOS_INSTANCE._CONTENU_IMPROPABLE
-		End if
-	End if
-	
-	SORTIR_SectionCritique()
-	
-	' Fin de la fonction
+	Dim Contenu as String = Space(Taille)
+	memcpy(strptr(Contenu), Donnees, Taille)
+	return Contenu
 End Function
 
 Function _SHELL_Cpcdos_OSx__.Gest_variables_Suppr (Nom as string, niveau as integer, Auth_Kernel as uinteger, Auth_OS as uinteger, Auth_Utilisateur as uinteger, Auth_PID as uinteger, Auth_TID as uinteger) as integer
@@ -2186,67 +2003,9 @@ Function _SHELL_Cpcdos_OSx__.Gest_variables_Suppr (Nom as string, niveau as inte
 	' Nom 			= Nom de la variable a supprimer
 	' niveau		= Niveau actuel de la variable
 	'		Retourne 1:OK 0:Introuvable
-	
-	ENTRER_SectionCritique()
-	
-	Nom = UCASE(Nom) ' Variables automatiquement mises en majuscules
-	Dim Index_A_Enregistrer 	as integer = 0
-	Dim Etat_Enregistrement 	as integer = 0
-	Dim Verifier_Existence 		as integer
-	Dim boucle 					as integer = 0
-	
-	
-	IF Nom = "" then
-		If niveau = 0 then
-			Gest_variables_Suppr = 0
-			For boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if boucle > this.MEMOIRE_CCP.INDEX_Max(1) Then exit for
-				
-				IF Instr(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(boucle), STR(Bin(Auth_PID)) & "<-") > 0 THEN
-					this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(boucle) = "" ' On efface la variable du processus
-					Gest_variables_Suppr = 1
-				End if
-			Next boucle
-			SORTIR_SectionCritique()
-			Exit function
-		End if
-	End if
-	
-	Index_A_Enregistrer = int(Gest_variables_Verif (Nom, niveau, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)) ' Verifier l'existence
 
-	IF Index_A_Enregistrer > 0 then
-		' Une fois qu'on a l'emplacement, on efface! (selon le niveau)
-		IF niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer) = ""
-			Etat_Enregistrement = 1
-		ELSEIF niveau = 2 Then ' >>>> Niveau Application
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_Donnees(Index_A_Enregistrer) = ""
-			Etat_Enregistrement = 1
-		ELSEIF niveau = 3 Then ' >>>> Niveau utilisateur
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_Donnees(Index_A_Enregistrer) = ""
-			Etat_Enregistrement = 1
-		ELSEIF niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_Donnees(Index_A_Enregistrer) = ""
-			Etat_Enregistrement = 1
-		ELSEIF niveau = 5 Then ' >>>> Niveau Kernel
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_Donnees(Index_A_Enregistrer) = ""
-			Etat_Enregistrement = 1
-		END IF
-		' Retourne le numero d'index trouve (>0 = trouve!)
-		Gest_variables_Suppr = 1
-	ELSE
-		' Sinon on renvoie (0 = Introuvable)
-		Gest_variables_Suppr = 0
-	END IF
-	
-	SORTIR_SectionCritique()
+	Nom = UCASE(Nom)
+	return ccpc_k_delete(strptr(Nom), niveau, CPCDOS_INSTANCE.Generer_cle(Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID))
 End Function
 
 Function _SHELL_Cpcdos_OSx__.Gest_variables_GrapNIV (Nom as string, niveau as integer, niveauDEST as integer, Auth_Kernel as uinteger, Auth_OS as uinteger, Auth_Utilisateur as uinteger, Auth_PID as uinteger, Auth_TID as uinteger) as integer
@@ -2254,219 +2013,27 @@ Function _SHELL_Cpcdos_OSx__.Gest_variables_GrapNIV (Nom as string, niveau as in
 	' Nom 			= Nom de la variable
 	' niveau		= Niveau actuel de la variable
 	' niveau DEST 	= Niveau destination de la variable
-	'		Retourne l'index du nouveau niveau
-	
-	ENTRER_SectionCritique()
+	'		Retourne 1:OK 0:Introuvable
 
-	Nom = UCASE(Nom) ' Variables automatiquement mises en majuscules
-	Dim ResultatVR as double
-	Dim Verifier_Existence as integer, Index_A_Enregistrer as integer
-	ResultatVR = int(Gest_variables_Verif (Nom, niveau, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)) ' Verifier l'existence
-	' on extrait les deux informations
-	Verifier_Existence = int(ResultatVR)
-	if Verifier_Existence > 0 then niveau = (ResultatVR - Verifier_Existence) * 10^2
-	REM if niveau > 4 then Verifier_Existence = Verifier_Existence - 1
+	Dim Donnees as String = Gest_variables_LIRE(Nom, niveau, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
 
-	IF Verifier_Existence > 0 then
-		' Si la variable existe alors on reetulise la meme index
-		Index_A_Enregistrer = Verifier_Existence
-		' Une fois qu'on a l'emplacement, on efface! (selon le niveau)
-		IF niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions
-			Gest_variables_GrapNIV = Gest_variables_ENREG (this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Index_A_Enregistrer), _
-										this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer), niveauDEST, _
-										Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer) = ""
-		ELSEIF niveau = 2 Then ' >>>> Niveau Application
-			Gest_variables_GrapNIV = Gest_variables_ENREG (this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Index_A_Enregistrer), _
-										this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer), niveauDEST, _
-										Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_Donnees(Index_A_Enregistrer) = ""
-		ELSEIF niveau = 3 Then ' >>>> Niveau utilisateur
-			Gest_variables_GrapNIV = Gest_variables_ENREG (this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Index_A_Enregistrer), _
-										this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer), niveauDEST, _
-										Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_Donnees(Index_A_Enregistrer) = ""
-		ELSEIF niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-			Gest_variables_GrapNIV = Gest_variables_ENREG (this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Index_A_Enregistrer), _
-										this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer), niveauDEST, _
-										Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_Donnees(Index_A_Enregistrer) = ""
-		ELSEIF niveau = 5 Then ' >>>> Niveau Kernel
-			Gest_variables_GrapNIV = Gest_variables_ENREG (this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Index_A_Enregistrer), _
-										this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_Donnees(Index_A_Enregistrer), niveauDEST, _
-										Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Index_A_Enregistrer) = ""
-			this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_Donnees(Index_A_Enregistrer) = ""
-		END IF
-	ELSE
-		' Sinon on renvoie (0 = Introuvable)
-		Gest_variables_GrapNIV = 0
-	END IF
-	
-	SORTIR_SectionCritique()
+	IF Donnees = CPCDOS_INSTANCE._CONTENU_IMPROPABLE Then return 0
+	Gest_variables_Suppr(Nom, niveau, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
+	return Gest_variables_ENREG(Nom, Donnees, niveauDEST, Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID)
 End Function
-
 
 Function _SHELL_Cpcdos_OSx__.Gest_variables_Verif (Nom_verif as string, niveau as integer, Auth_Kernel as uinteger, Auth_OS as uinteger, Auth_Utilisateur as uinteger, Auth_PID as uinteger, Auth_TID as uinteger) as double
-	' Cette fonction permet de verifier si la variable specifiee existe 1 ou pas 0
-	' Nom		= Nom de la variable a chercher
-	' niveau	= Niveau ou se trouve la variable
-	' PID_CCP	= PID
-	' 		Retourne 1:Variable existe 0:N'existe pas
+	' Cette fonction permet de verifier si la variable specifiee existe
+	' Nom_verif	= Nom de la variable a chercher, a tous les niveaux
+	' 		Retourne 0 si elle n'existe pas, sinon 1 + son niveau en centiemes
 
-	' Optimisation possible au lieu de de faire le tour avec "MEMOIRE_CCP.CpcdosCP_Variable_MAXI"
-	'  faire le tour de boucle avec une variable qui cherche la valeur MAX entregistre
+	Dim Niveau_trouve as integer
 
-	ENTRER_SectionCritique()
+	Nom_verif = UCASE(Nom_verif)
+	Niveau_trouve = ccpc_k_level(strptr(Nom_verif), CPCDOS_INSTANCE.Generer_cle(Auth_Kernel, Auth_OS, Auth_Utilisateur, Auth_PID, Auth_TID))
 
-	
-	dim Boucle 			as integer = 0
-	dim Index_trouve 	as integer = 0
-
-	' Concatenation de la cle binaire
-	dim Nom 			as string = UCASE(STR(Bin(Auth_Kernel, 4)) & STR(Bin(Auth_OS, 4)) & STR(Bin(Auth_Utilisateur, 8)) & STR(Bin(Auth_PID, 8)) & STR(Bin(Auth_TID, 12)) & "<-" & UCASE(Nom_verif)) ' Variables automatiquement mises en majuscules
-	Dim Nom2 			as string = Nom
-
-
-	' DEBUG("****** A CHERCHER : " & Nom2 & ".",  CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-	for niveau2 as integer = 0 to 5
-		
-		niveau = (5 - niveau2)
-		Nom2 = Nom
-
-		IF niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions
-			
-			For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if Boucle > this.MEMOIRE_CCP.INDEX_Max(niveau) Then exit for
-				
-				IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Boucle) = Nom2 then
-					Index_trouve = Boucle
-					exit for
-				END IF
-			Next Boucle
-		ELSEIF niveau = 2 Then ' >>>> Niveau Application
-			For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-				
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if Boucle > this.MEMOIRE_CCP.INDEX_Max(niveau) Then exit for
-				
-				IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Boucle) = Nom2 then
-					Index_trouve = Boucle
-					exit for
-				END IF
-			Next Boucle
-		ELSEIF niveau = 3 Then ' >>>> Niveau utilisateur
-			Nom2 = UCASE(MID(Nom, 1, 16) & MID(Nom, 37)) ' On capture les 12 premiers bits et les derniers apres 28bits
-			For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI ' On capture les 12 premiers bits et les 16 derniers
-			
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if Boucle > this.MEMOIRE_CCP.INDEX_Max(niveau) Then exit for
-			
-				IF UCASE(MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Boucle), 1, 16) _
-						& MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Boucle), 37)) = Nom2 then
-					Index_trouve = Boucle
-					exit for
-				END IF
-			Next Boucle
-		ELSEIF niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-			Nom2 = UCASE(MID(Nom, 1, 8) & MID(Nom, 37)) ' On capture les 8 premiers bits et les 16 derniers
-			For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI ' On capture les 8 premiers bits et les 16 derniers
-				
-				
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if Boucle > this.MEMOIRE_CCP.INDEX_Max(niveau) Then exit for
-			
-				IF UCASE(MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Boucle), 1, 8) _
-						& MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Boucle), 37)) = Nom2 then
-					Index_trouve = Boucle
-					exit for
-				END IF
-			Next Boucle
-		ELSEIF niveau = 5 Then ' >>>> Niveau Kernel
-			Nom2 = UCASE(MID(Nom, 1, 4) & MID(Nom, 37))' On capture les 4 premiers bits et les 16 derniers
-			For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI ' On capture les 4 premiers bits et les 16 derniers
-			
-				' Si l'index est superieur aux nombres de variables memorises on quitte
-				if Boucle > this.MEMOIRE_CCP.INDEX_Max(niveau) Then exit for
-			
-				IF UCASE(MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Boucle), 1, 4) _
-						& MID(this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Boucle), 37)) = Nom2 then
-					Index_trouve = Boucle
-					exit for
-				END IF
-			Next Boucle
-		END IF
-		
-		' si il a ete trouve
-		If Index_trouve > 0 then exit for
-	Next niveau2
-	
-	' On empile 2 informations grace a une petite algo
-	Gest_variables_Verif = Index_trouve + (niveau * 10^(-2))
-	' Retourne le numero d'index sinon il retourne 0
-	
-	SORTIR_SectionCritique()
-	
-End Function
-
-Function _SHELL_Cpcdos_OSx__.Gest_variables_Libre (niveau as integer) as integer
-	' Cette fonction permet de chercher un emplacement memoire libre pour acceuillir
-	' Une simple et pauvre petite variable toute perdue ! ;-)
-	' Niveau		= Niveau a chercher
-	'		Retourne l'index libre
-	
-	ENTRER_SectionCritique()
-
-	Dim boucle 			as integer
-	dim Index_trouve 	as integer = 0
-
-	IF niveau = 1 Then ' 	 >>>> niveau Procedure/fonctions
-		For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau1_nom(Boucle) = "" then
-				Index_trouve = Boucle
-				exit for
-			END IF
-		Next Boucle
-	ELSEIF niveau = 2 Then ' >>>> Niveau Application
-		For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau2_nom(Boucle) = "" then
-				Index_trouve = Boucle
-				exit for
-			END IF
-		Next Boucle
-	ELSEIF niveau = 3 Then ' >>>> Niveau utilisateur
-		For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau3_nom(Boucle) = "" then
-				Index_trouve = Boucle
-				exit for
-			END IF
-		Next Boucle
-	ELSEIF niveau = 4 Then ' >>>> Niveau systeme d'exploitation
-		For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau4_nom(Boucle) = "" then
-				Index_trouve = Boucle
-				exit for
-			END IF
-		Next Boucle
-	ELSEIF niveau = 5 Then ' >>>> Niveau Kernel
-		For Boucle = 1 to this.MEMOIRE_CCP.CpcdosCP_Variable_MAXI
-			IF this.MEMOIRE_CCP.CpcdosCP_Variable_Niveau5_nom(Boucle) = "" then
-				Index_trouve = Boucle
-				exit for
-			END IF
-		Next Boucle
-	END IF
-
-	' Retourne le numero d'index sinon il retourne 0
-	Gest_variables_Libre = Index_trouve
-	
-	SORTIR_SectionCritique()
+	IF Niveau_trouve = 0 Then return 0
+	return 1 + Niveau_trouve * 0.01
 End Function
 
 

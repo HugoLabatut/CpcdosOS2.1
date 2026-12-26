@@ -1,0 +1,25 @@
+// Fonctions du noyau : appelees par le fichier, puis hors d'un fichier (console, thread)
+declare/ CPC.FILE_SIZE(chemin) : level(5)
+declare/ CPC.FILE_EXIST(chemin) : level(5)
+declare/ CPC.DATE() : level(5)
+declare/ maison(a) : level(5)
+write/ TEMP\PF.TXT = douze octets
+set/ A = /F:CPC.FILE_SIZE(TEMP\PF.TXT)
+set/ B = /F:CPC.FILE_EXIST(TEMP\PF.TXT)
+set/ C = /F:maison(x)
+cmd/ /thread set/ D = /F:CPC.FILE_SIZE(TEMP\PF.TXT)
+ccp/ /pause 1500
+cmd/ /thread set/ E = /F:CPC.FILE_EXIST(TEMP\NEXISTE.TXT)
+ccp/ /pause 1500
+cmd/ /thread set/ F = /F:maison(y)
+ccp/ /pause 1500
+cmd/ /thread set/ G = date /F:CPC.DATE()
+ccp/ /pause 1500
+cmd/ /thread set/ H = /F:CPC.NEXISTE(1)
+ccp/ /pause 1500
+set/ I = fin
+end/ exe
+
+function/ maison(a)
+	return/ [%a%]
+end/ function

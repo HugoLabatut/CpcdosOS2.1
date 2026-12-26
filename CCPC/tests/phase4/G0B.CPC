@@ -1,0 +1,20 @@
+// Fichier lance par G0 : theme change avant et entre deux objets
+ccp/ /set.level = 3
+set/ CPC_GUI.WINDOW.RGB = 099,098,097
+window/ win_f
+	.px = "7"
+	@#HANDLE_B create/
+end/ window
+window/ /modif:win_f
+	@#COUL .windowcolor
+	@#COULB .px
+end/ window
+txt/ %COUL% %COULB%
+
+function/ hors(nom)
+	window/ %nom%
+		.sx = "99"
+		@#HANDLE_G create/
+	end/ window
+	txt/ hors handle
+end/ function

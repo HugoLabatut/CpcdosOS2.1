@@ -1,0 +1,282 @@
+#	CCPC-TRACE v1	2026-12-22 20:7:10	
+L	KRNL\KRNL.CPC	100	EXE/ & CCPC\TESTS\RUN\A1.CPC
+C	exe/	2	EXE/ & CCPC\TESTS\RUN\A1.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\A1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\A1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:10
+V	2	_EXE_DATE_	2026-12-22 20:7:10
+L	CCPC\TESTS\RUN\A1.CPC	1	exe/ & CCPC\TESTS\RUN\W1.CPC
+C	exe/	2	exe/ & CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:10
+V	2	_EXE_DATE_	2026-12-22 20:7:10
+L	CCPC\TESTS\RUN\W1.CPC	1	declare/ w1.somme(a, b) : LEVEL(2)
+C	declare/	2	declare/ w1.somme(a, b) : LEVEL(2)
+L	CCPC\TESTS\RUN\W1.CPC	2	declare/ w1.vide() : LEVEL(3)
+C	declare/	2	declare/ w1.vide() : LEVEL(3)
+L	CCPC\TESTS\RUN\W1.CPC	3	declare/ w1.imb(x) : LEVEL(2)
+C	declare/	2	declare/ w1.imb(x) : LEVEL(2)
+L	CCPC\TESTS\RUN\W1.CPC	4	declare/ w1.somme(a, b, c) : LEVEL(2)
+C	declare/	2	declare/ w1.somme(a, b, c) : LEVEL(2)
+L	CCPC\TESTS\RUN\W1.CPC	5	function/ w1.somme(a, b)
+C	function/	2	function/ w1.somme(a, b)
+R	FONCTION:w1.somme(a, b)		
+L	CCPC\TESTS\RUN\W1.CPC	10	function/ w1.somme(a, b, c)
+C	function/	2	function/ w1.somme(a, b, c)
+R	FONCTION:w1.somme(a, b, c)		
+L	CCPC\TESTS\RUN\W1.CPC	13	function/ w1.vide()
+C	function/	2	function/ w1.vide()
+R	FONCTION:w1.vide()		
+L	CCPC\TESTS\RUN\W1.CPC	20	function/ w1.imb(x)
+C	function/	2	function/ w1.imb(x)
+R	FONCTION:w1.imb(x)		
+L	CCPC\TESTS\RUN\W1.CPC	26	set/ U = 4
+C	set/	2	set/ U = 4
+V	2	U	4
+L	CCPC\TESTS\RUN\W1.CPC	27	##FONCTION=:CCPC\TESTS\RUN\W1.CPC:=##set/ RES = /F:w1.somme(%U%, 38)
+C	exe/	2	EXE/ CCPC\TESTS\RUN\W1.CPC /FN:w1.somme(%U%, 38)->23623372946
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:10
+V	2	_EXE_DATE_	2026-12-22 20:7:10
+C	set/	1	SET/ A = 4
+V	1	A	4
+C	set/	1	SET/ B = 38
+V	1	B	38
+L	CCPC\TESTS\RUN\W1.CPC	6	ccp/ /set.level = 1
+C	ccp/	1	ccp/ /set.level = 1
+R	FIX_NIVEAU1		
+L	CCPC\TESTS\RUN\W1.CPC	7	set/ LOC = /C(%a% + %b%)
+C	set/	1	set/ LOC = 42
+V	1	LOC	42
+L	CCPC\TESTS\RUN\W1.CPC	8	return/ %LOC%
+C	return/	1	return/ 42
+R	FONCTION-RETOUR:42		
+C	set/	2	set/ RES = 42
+V	2	RES	42
+L	CCPC\TESTS\RUN\W1.CPC	28	txt/ W1 RES=%RES%
+C	txt/	2	txt/ W1 RES=42
+L	CCPC\TESTS\RUN\W1.CPC	29	##FONCTION=:CCPC\TESTS\RUN\W1.CPC:=##txt/ W1 avant /F:w1.imb(6) apres
+C	exe/	2	EXE/ CCPC\TESTS\RUN\W1.CPC /FN:w1.imb(6)->23623372946
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:11
+V	2	_EXE_DATE_	2026-12-22 20:7:11
+C	set/	1	SET/ X = 6
+V	1	X	6
+L	CCPC\TESTS\RUN\W1.CPC	21	ccp/ /set.level = 1
+C	ccp/	1	ccp/ /set.level = 1
+R	FIX_NIVEAU1		
+L	CCPC\TESTS\RUN\W1.CPC	22	##FONCTION=:CCPC\TESTS\RUN\W1.CPC:=##set/ R1 = /F:w1.somme(%x%, 1)
+C	exe/	1	EXE/ CCPC\TESTS\RUN\W1.CPC /FN:w1.somme(%x%, 1)->23623373031
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:11
+V	2	_EXE_DATE_	2026-12-22 20:7:11
+C	set/	1	SET/ A = 6
+V	1	A	6
+C	set/	1	SET/ B = 1
+V	1	B	1
+L	CCPC\TESTS\RUN\W1.CPC	6	ccp/ /set.level = 1
+C	ccp/	1	ccp/ /set.level = 1
+R	FIX_NIVEAU1		
+L	CCPC\TESTS\RUN\W1.CPC	7	set/ LOC = /C(%a% + %b%)
+C	set/	1	set/ LOC = 7
+V	1	LOC	7
+L	CCPC\TESTS\RUN\W1.CPC	8	return/ %LOC%
+C	return/	1	return/ 7
+R	FONCTION-RETOUR:7		
+C	set/	1	set/ R1 = 7
+V	1	R1	7
+L	CCPC\TESTS\RUN\W1.CPC	23	return/ <%R1%|%x%>
+C	return/	1	return/ <7|6>
+R	FONCTION-RETOUR:<7|6>		
+C	txt/	2	txt/ W1 avant <7|6>
+L	CCPC\TESTS\RUN\W1.CPC	30	##FONCTION=:CCPC\TESTS\RUN\W1.CPC:=##/F:w1.vide()
+C	exe/	2	EXE/ CCPC\TESTS\RUN\W1.CPC /FN:w1.vide()->23623372946
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W1.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W1.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:11
+V	2	_EXE_DATE_	2026-12-22 20:7:11
+L	CCPC\TESTS\RUN\W1.CPC	14	txt/ W1 dans vide
+C	txt/	1	txt/ W1 dans vide
+L	CCPC\TESTS\RUN\W1.CPC	15	set/ DEPUIS = oui
+C	set/	2	set/ DEPUIS = oui
+V	2	DEPUIS	oui
+L	CCPC\TESTS\RUN\W1.CPC	16	if/ "1" == "1" then:
+C	if/	2	if/ "1" == "1" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\W1.CPC	17	set/ DANSIF = oui
+C	set/	2	set/ DANSIF = oui
+V	2	DANSIF	oui
+L	CCPC\TESTS\RUN\W1.CPC	18	end/ if
+C	end/	2	end/ if
+R	SI:FIN		
+L	CCPC\TESTS\RUN\W1.CPC	19	end/ function
+C	end/	2	end/ function
+R	FONCTION:FIN		
+L	CCPC\TESTS\RUN\W1.CPC	31	txt/ W1 DV=%DEPUIS% DI=%DANSIF%
+R	ERR_009		
+R	&RETOUR		
+L	CCPC\TESTS\RUN\A1.CPC	2	exe/ & CCPC\TESTS\RUN\W2.CPC
+C	exe/	2	exe/ & CCPC\TESTS\RUN\W2.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W2.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W2.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:7:11
+V	2	_EXE_DATE_	2026-12-22 20:7:11
+L	CCPC\TESTS\RUN\W2.CPC	1	ccp/ /set.level = 1
+C	ccp/	2	ccp/ /set.level = 1
+R	FIX_NIVEAU1		
+L	CCPC\TESTS\RUN\W2.CPC	2	set/ L1 = un
+C	set/	1	set/ L1 = un
+V	1	L1	un
+L	CCPC\TESTS\RUN\W2.CPC	3	ccp/ /set.level = 2
+C	ccp/	1	ccp/ /set.level = 2
+R	FIX_NIVEAU2		
+L	CCPC\TESTS\RUN\W2.CPC	4	set/ L1++
+C	set/	2	set/ L1++
+C	set/	2	SET/ L1 = 1
+V	1	L1	1
+L	CCPC\TESTS\RUN\W2.CPC	5	set/ NEUF++
+C	set/	2	set/ NEUF++
+C	set/	2	SET/ NEUF = 1
+V	2	NEUF	1
+L	CCPC\TESTS\RUN\W2.CPC	6	set/ NEUF--
+C	set/	2	set/ NEUF--
+C	set/	2	SET/ NEUF = 0
+V	2	NEUF	0
+L	CCPC\TESTS\RUN\W2.CPC	7	set/ NEUF--
+C	set/	2	set/ NEUF--
+C	set/	2	SET/ NEUF = -1
+V	2	NEUF	-1
+L	CCPC\TESTS\RUN\W2.CPC	8	ccp/ /set.level = 1
+C	ccp/	2	ccp/ /set.level = 1
+R	FIX_NIVEAU1		
+L	CCPC\TESTS\RUN\W2.CPC	9	txt/ W2 [%L1%] [%NEUF%]
+C	txt/	1	txt/ W2 [1] [-1]
+L	CCPC\TESTS\RUN\W2.CPC	10	set/ F = 1.5
+C	set/	1	set/ F = 1.5
+V	1	F	1.5
+L	CCPC\TESTS\RUN\W2.CPC	11	set/ F++
+C	set/	1	set/ F++
+C	set/	2	SET/ F = 1
+V	1	F	1
+L	CCPC\TESTS\RUN\W2.CPC	12	set/ G = -3
+C	set/	1	set/ G = -3
+V	1	G	-3
+L	CCPC\TESTS\RUN\W2.CPC	13	set/ G++
+C	set/	1	set/ G++
+C	set/	2	SET/ G = 1
+V	1	G	1
+L	CCPC\TESTS\RUN\W2.CPC	14	set/ H = abc
+C	set/	1	set/ H = abc
+V	1	H	abc
+L	CCPC\TESTS\RUN\W2.CPC	15	set/ H++
+C	set/	1	set/ H++
+C	set/	2	SET/ H = 1
+V	1	H	1
+L	CCPC\TESTS\RUN\W2.CPC	16	set/ BIG = 99999999999999999
+C	set/	1	set/ BIG = 99999999999999999
+V	1	BIG	99999999999999999
+L	CCPC\TESTS\RUN\W2.CPC	17	set/ BIG++
+C	set/	1	set/ BIG++
+C	set/	2	SET/ BIG = 1
+V	1	BIG	1
+L	CCPC\TESTS\RUN\W2.CPC	18	txt/ W2 [%F%] [%G%] [%H%] [%BIG%]
+C	txt/	1	txt/ W2 [1] [1] [1] [1]
+L	CCPC\TESTS\RUN\W2.CPC	19	set/ E = 
+C	set/	1	set/ E = 
+V	1	E	
+L	CCPC\TESTS\RUN\W2.CPC	20	txt/ W2 [%E%]
+C	txt/	1	txt/ W2 []
+L	CCPC\TESTS\RUN\W2.CPC	21	if/ "%E%" == "" then: txt/ W2 VIDE
+C	if/	1	if/ "" == "" then: txt/ W2 VIDE
+C	txt/	1	txt/ W2 VIDE
+L	CCPC\TESTS\RUN\W2.CPC	22	set/ N = \#NULL
+C	set/	1	set/ N = \#NULL
+V	1	N	\#NULL
+L	CCPC\TESTS\RUN\W2.CPC	23	txt/ W2 [%N%]
+C	txt/	1	txt/ W2 []
+L	CCPC\TESTS\RUN\W2.CPC	24	set/ A.B = pt
+C	set/	1	set/ A.B = pt
+V	1	A.B	pt
+L	CCPC\TESTS\RUN\W2.CPC	25	set/ C(1) = par
+C	set/	1	set/ C(1) = par
+V	1	C(1)	par
+L	CCPC\TESTS\RUN\W2.CPC	26	txt/ W2 [%A.B%] [%C(1)%]
+C	txt/	1	txt/ W2 [pt] [par]
+L	CCPC\TESTS\RUN\W2.CPC	27	txt/ W2 calc /C(2*3) suite
+C	txt/	1	txt/ W2 calc 6suite
+L	CCPC\TESTS\RUN\W2.CPC	28	txt/ W2 calc /C(2*3
+C	txt/	1	txt/ W2 calc 2*3
+L	CCPC\TESTS\RUN\W2.CPC	29	set/ D = /C(4)
+C	set/	1	set/ D = 4
+V	1	D	4
+L	CCPC\TESTS\RUN\W2.CPC	30	set/ D2 = /C((4))
+C	set/	1	set/ D2 = (4))
+V	1	D2	(4))
+L	CCPC\TESTS\RUN\W2.CPC	31	set/ D3 = /C(-4)
+C	set/	1	set/ D3 = -4
+V	1	D3	-4
+L	CCPC\TESTS\RUN\W2.CPC	32	set/ D4 = /C(abc)
+C	set/	1	set/ D4 = abc
+V	1	D4	abc
+L	CCPC\TESTS\RUN\W2.CPC	33	set/ D5 = /C()
+C	set/	1	set/ D5 = 
+V	1	D5	
+L	CCPC\TESTS\RUN\W2.CPC	34	set/ D6 = /C(1/0)
+C	set/	1	set/ D6 = Inf
+V	1	D6	Inf
+L	CCPC\TESTS\RUN\W2.CPC	35	set/ D7 = /C(2 3+1)
+C	set/	1	set/ D7 = 24
+V	1	D7	24
+L	CCPC\TESTS\RUN\W2.CPC	36	txt/ W2 [%D%] [%D2%] [%D3%] [%D4%] [%D5%] [%D6%] [%D7%]
+C	txt/	1	txt/ W2 [4] [(4))] [-4] [abc] [] [Inf] [24]
+L	CCPC\TESTS\RUN\W2.CPC	37	@txt/ W2 fantome
+C	txt/	1	@txt/ W2 fantome
+R	ERR_010		
+R	ERR_010		
+R	ERR_010		

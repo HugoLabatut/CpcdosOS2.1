@@ -1,0 +1,39 @@
+// Formes non couvertes par les sondes
+@#H creer/
+@$sortie.txt sys/ /process /list
+fix/ T[1 A 5] = 0
+set/ T[%I%] = v
+set/ /s VIEUX
+set/ PATH/SRC = refuse
+set/ X = a%B%c%%d 100 % \%N%
+set/ Y = brut %B% \#NO-VAR
+%CMD% texte
+txt/ avant /F:f(%A%, b, 1) perdu
+/F:lancer()
+set/ Z = /C(%A% * (2 + 1))
+exe/ &+ autre.cpc
+exe/ dernier.cpc \#SAMEID
+goto/ L%N%
+goto/ absent
+declare/ f(a, b, c) : NIVEAU(4)
+fonction/ f(a, b, c)
+	fenetre/ w_%a%
+		.TITRE	= "t %b%"
+		.px = "%c%"
+		if/ "%a%" !~= "x > y" then:
+			.PY = "1"
+		else:
+			.PY = "2"
+		end/ if
+		@#H .handle
+		creer/
+	fin/ fenetre
+	retour/ %H%
+fin/ fonction
+textbox/ /focus w
+bouton/ b
+fin/ fonction
+inconnu truc
+if/ "a" == "a"
+if/ a == b then: txt/ x
+﻿txt/ bom

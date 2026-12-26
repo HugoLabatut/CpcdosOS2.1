@@ -1,0 +1,30 @@
+bin/KRNL/CONFIG/ENV_GUI/COPY.CPC:114: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/COPY.CPC:115: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/COPY.CPC:116: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/COPY.CPC:117: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/DESKTOP.CPC:16: attention: STOP/ sur la ligne d'un IF/ est sans effet
+bin/KRNL/CONFIG/ENV_GUI/DESKTOP.CPC:17: attention: STOP/ sur la ligne d'un IF/ est sans effet
+bin/KRNL/CONFIG/ENV_GUI/Taskmgr.cpc:164: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/Taskmgr.cpc:222: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/Taskmgr.cpc:223: erreur: IF/ sans effet : le " = " place apres then: masque l'operateur de la condition
+bin/KRNL/CONFIG/ENV_GUI/Taskmgr.cpc:159: attention: GOTO/ dans un IF/ multiligne : arret du noyau a la 65e sortie
+bin/KRNL/CONFIG/ENV_GUI/Taskmgr.cpc:309: attention: GOTO/ dans un IF/ multiligne : arret du noyau a la 65e sortie
+bin/KRNL/INIT/TELNET.CPC:10: attention: fin de fichier sans CRLF : l'interpreteur perd les 2 derniers caracteres
+bin/OS/MyOS/barre.cpc:95: attention: commande inconnue : .Imgtitle		=
+bin/Tests/Cursor.cpc:152: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:141: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:139: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:128: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:111: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:100: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:98: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:87: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:70: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:59: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:42: erreur: bloc non ferme en fin de fichier
+bin/Tests/Cursor.cpc:31: erreur: bloc non ferme en fin de fichier
+bin/Tests/tchat.cpc:82: erreur: END/ sans bloc correspondant
+bin/Tests/tchat.cpc:72: erreur: bloc non ferme en fin de fichier
+bin/Tests/test2.cpc:38: attention: fin de fichier sans CRLF : l'interpreteur perd les 2 derniers caracteres
+bin/Tests/txt.cpc:1: erreur: '/Q' avant '=' : l'affectation est refusee (AVT_048/049)
+83 fichiers, 2951 instructions, 0 dynamiques, 22 erreurs, 7 avertissements

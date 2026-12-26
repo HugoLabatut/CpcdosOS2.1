@@ -36,3 +36,10 @@ bin/OS/MEDIA/GUI/MSGBOX/THUMBS.DB
 /obj
 CpcdosC+ OS2.1 Beta 1.6 \[FEVRIER.2022].pdf
 /bin/OS/GOATOS
+
+# Build GNU Make
+/out/
+/config.local.mk
+
+# Images disque QEMU (make vm-image)
+/vm/

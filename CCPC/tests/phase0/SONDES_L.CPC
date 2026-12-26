@@ -1,0 +1,74 @@
+// S5 : 35 labels, on saute vers le 33e puis le 35e
+goto/ L33
+:L01:
+txt/ S5 label L01
+:L02:
+txt/ S5 label L02
+:L03:
+txt/ S5 label L03
+:L04:
+txt/ S5 label L04
+:L05:
+txt/ S5 label L05
+:L06:
+txt/ S5 label L06
+:L07:
+txt/ S5 label L07
+:L08:
+txt/ S5 label L08
+:L09:
+txt/ S5 label L09
+:L10:
+txt/ S5 label L10
+:L11:
+txt/ S5 label L11
+:L12:
+txt/ S5 label L12
+:L13:
+txt/ S5 label L13
+:L14:
+txt/ S5 label L14
+:L15:
+txt/ S5 label L15
+:L16:
+txt/ S5 label L16
+:L17:
+txt/ S5 label L17
+:L18:
+txt/ S5 label L18
+:L19:
+txt/ S5 label L19
+:L20:
+txt/ S5 label L20
+:L21:
+txt/ S5 label L21
+:L22:
+txt/ S5 label L22
+:L23:
+txt/ S5 label L23
+:L24:
+txt/ S5 label L24
+:L25:
+txt/ S5 label L25
+:L26:
+txt/ S5 label L26
+:L27:
+txt/ S5 label L27
+:L28:
+txt/ S5 label L28
+:L29:
+txt/ S5 label L29
+:L30:
+txt/ S5 label L30
+:L31:
+txt/ S5 label L31
+:L32:
+txt/ S5 label L32
+:L33:
+txt/ S5 label L33
+goto/ L35
+:L34:
+txt/ S5 label L34
+:L35:
+txt/ S5 label L35
+txt/ S5 FIN

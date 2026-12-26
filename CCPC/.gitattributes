@@ -1,0 +1,4 @@
+# Fins de ligne significatives : les tests comparent des octets exacts
+tests/** -text
+tests/*.py text
+tests/*.c text

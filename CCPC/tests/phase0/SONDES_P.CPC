@@ -1,0 +1,11 @@
+// CCPC - Phase 0 : fuite de PILE_SI par GOTO/ dans un IF/ multiligne
+// ATTENTION : peut arreter le noyau (depassement de tableau a la 65e sortie).
+// A lancer seul et en dernier, sous trace.
+
+set/ P_N = 0
+:P_BOUCLE:
+set/ P_N++
+if/ "%P_N%" < "70" then:
+	goto/ P_BOUCLE
+end/ if
+txt/ P FIN SANS PLANTAGE %P_N%

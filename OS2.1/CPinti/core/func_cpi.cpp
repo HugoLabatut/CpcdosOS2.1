@@ -298,9 +298,7 @@ namespace cpinti
 
 		// S'il y a 0 us on force au switching
 		// if(MicroSecondes < 1)
-			gestionnaire_tache::Interruption_Timer(1);
-			
-			usleep(MicroSecondes); // Hook par Cpcdos
+			gestionnaire_tache::Dormir(MicroSecondes);
 		
 		return;
 		// Permet de simuler un "usleep" mais SAFE !

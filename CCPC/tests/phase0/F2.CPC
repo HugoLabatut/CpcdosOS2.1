@@ -1,0 +1,10 @@
+txt/ F2 debut
+exe/ & CCPC\TESTS\RUN\F1.CPC
+txt/ F2 retour
+set/ F_L = 1
+exe/ CCPC\TESTS\RUN\F2.CPC /FN:f2.fn(%F_L%)
+txt/ F2 APRES-FN
+function/ f2.fn(a)
+	txt/ F2 dans fn %a%
+end/ function
+txt/ F2 FIN

@@ -105,7 +105,7 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 		' Recuperer les touches en mode graphique
 		
 		' Liberer le CPU
-		doevents(0) ' 10 ms
+		doevents(10000) ' 10 ms
 		
 		
 		' Si un textebox est FOCUS, toute les entrees INKEY vont dedans
@@ -176,7 +176,7 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 
 
 						IF Donnees_COM = False AND this.HOOK_Console = false Then
-							if TexteBox_Focus = false Then Touche_inkey = Inkey
+							if TexteBox_Focus = false Then Touche_inkey = this.Lire_Touche()
 						End if
 						
 						IF CPCDOS_INSTANCE.CONSOLE_INSTANCE.CPinti_MENU = TRUE Then
@@ -195,7 +195,7 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 						
 						'Touche F10 (console)
 						IF Donnees_COM = False Then
-							if TexteBox_Focus = false Then Touche_inkey = Inkey
+							if TexteBox_Focus = false Then Touche_inkey = this.Lire_Touche()
 						End if
 						
 						
@@ -325,45 +325,25 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 			End if
 
 			
-			if this.Modifie = TRUE AND this.HOOK_Console = false Then
+			if this.Modifie = TRUE AND this.HOOK_Console = false AND this.Mode_Texte() = TRUE Then
 			
 				
-				' On applique la position courante de la console
-				Locate CSRLIN, 1
+				' Rappeler une commande de l'historique
+				if this.Navig_historique = TRUE Then
+					this.Navig_historique = FALSE
+					this.Buffer_commande = this.Historique(this.Historique_navig)
+					this.Curseur_Pos = Len(this.Buffer_commande)
+				End if
 
-				IF this.Entrer_exec_cmd = FALSE Then
-					DEBUG(" > " & this.Buffer_commande & " ", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_normal, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CONS, "")	
-				END If
-				
-				' Apres avoir presse ECHAP et clear les caracteres, on remet l'etat normal et on vide le buffer
-				if this.Echap_annule_cmd = TRUE Then
-					this.Buffer_commande = ""
-					this.Echap_annule_cmd = FALSE
-				End if
-				
-				' Apres avoir presse BACKSPACE
-				if this.Backspace_suppr = TRUE Then
-					' On supprime le dernier caractere qui dans notre cas est un espace
-					this.Buffer_commande = LEFT(this.Buffer_commande, Len(this.Buffer_commande) - 1)
-					
-					this.Backspace_suppr = FALSE
-				End if
-				
-
-				IF this.Entrer_exec_cmd = FALSE Then
-					' Et on place le curseur clignotant a la fin de la ligne
-					Locate CSRLIN, Len(" > " & this.Buffer_commande & " ")
-				End if
+				' La ligne et son curseur, sauf si la commande est validee
+				IF this.Entrer_exec_cmd = FALSE Then this.Afficher_Saisie(" > ", 1)
 
 				' On remet a l'etat non modifie
 				this.Modifie = FALSE
-				
-				if this.Navig_historique = TRUE Then
-					this.Navig_historique = FALSE
-					this.Modifie = TRUE
-					this.Buffer_commande = this.Historique(this.Historique_navig)' & "  INDEX NAV:" & this.Historique_navig & ".  "
-				End if
 			End if
+			
+			' Clignotement, uniquement pour la console locale
+			if this.HOOK_Console = false AND NOT _ARG_4 = CPCDOS_INSTANCE._SRV_TCP_CCP AND NOT _ARG_4 = CPCDOS_INSTANCE._SRV_TCP_TELNET Then this.Clignoter_Curseur()
 			
 			ENTRER_SectionCritique()
 			
@@ -380,6 +360,10 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 				IF Len(this.Buffer_commande) > 2 Then
 
 					SORTIR_SectionCritique()
+					
+					' Pas de curseur pendant l'execution
+					this.Cacher_Curseur()
+					
 					' La touche entre a ete presse, on execute la commande
 					Retour_CCP = CPCDOS_INSTANCE.SHELLCCP_INSTANCE.CpcdosCP_SHELL(this.Buffer_commande, CLE, this.Niveau, 330, RetourCCP)
 					
@@ -387,6 +371,7 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 
 					' Si on valide la commande, on vide le buffer
 					this.Buffer_commande = ""
+					this.Curseur_Pos = 0
 					
 					' **** Gerer les retours du moteurs ****
 					
@@ -473,6 +458,19 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 					End if
 					
 					
+				Else
+					' Rien a executer
+					this.Buffer_commande = ""
+					this.Curseur_Pos = 0
+				End if
+				
+				' Afficher une nouvelle invite, sous le resultat de la commande
+				if NOT _ARG_4 = CPCDOS_INSTANCE._SRV_TCP_CCP AND NOT _ARG_4 = CPCDOS_INSTANCE._SRV_TCP_TELNET Then
+					if this.Mode_Texte() = TRUE Then
+						if POS(0) > 1 Then DEBUG("", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_normal, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CONS, "")
+					End if
+					this.Saisie_Taille = 0
+					this.Modifie = TRUE
 				End if
 			End if
 			
@@ -545,7 +543,8 @@ Function _CONSOLE_Cpcdos_OSx__.MAIN_Console Alias "MAIN_Console"(byval thread_st
 				
 				' S'il y a que 1 commande trouvee, alors on la complete sur la ligne
 				IF Nombre_CMD = 1 Then 
-					this.Buffer_commande = MID(Liste_CMD, 1, LEN(Liste_CMD) - 1) & " "
+					this.Buffer_commande = RTRIM(Liste_CMD, TOUCHE_TAB) & " "
+					this.Curseur_Pos = Len(this.Buffer_commande)
 					
 				' Autrement on affiche les possibilites
 				elseif Nombre_CMD > 1 Then
@@ -603,7 +602,15 @@ Sub _CONSOLE_Cpcdos_OSx__.Entre_ligne(Touche as string, RetourCCP as String)
 		IF asc(MID(Touche, 2)) = 66 Then
 			Touche = chr(255) & chr(80)
 		End if
+		
+		' Fleches droite, gauche, debut et fin COM
+		IF asc(MID(Touche, 2)) = 67 Then Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_RIGHT
+		IF asc(MID(Touche, 2)) = 68 Then Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_LEFT
 	End if
+	
+	' Le buffer a pu etre remplace entre deux touches
+	if this.Curseur_Pos > Len(this.Buffer_commande) Then this.Curseur_Pos = Len(this.Buffer_commande)
+	if this.Curseur_Pos < 0 Then this.Curseur_Pos = 0
 	
 	' Touche entre COM
 	IF asc(MID(Touche, 1, 1)) = 255 AND asc(MID(Touche, 2)) = 0 THEN 
@@ -612,6 +619,22 @@ Sub _CONSOLE_Cpcdos_OSx__.Entre_ligne(Touche as string, RetourCCP as String)
 	
 	IF asc(MID(Touche, 1, 1)) = 255 then ' Touche speciaux TAB,F1..F12 Haut,Bas,PageNext,Prev...
 
+		
+		' Deplacer le curseur dans la ligne, ou supprimer le caractere qu'il designe
+		Dim Pos_Avant as integer = this.Curseur_Pos
+		
+		IF Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_LEFT 	AND this.Curseur_Pos > 0 Then this.Curseur_Pos -= 1
+		IF Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_RIGHT 	AND this.Curseur_Pos < Len(this.Buffer_commande) Then this.Curseur_Pos += 1
+		IF Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_BEGIN 	Then this.Curseur_Pos = 0
+		IF Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_END 	Then this.Curseur_Pos = Len(this.Buffer_commande)
+		IF Touche = CPCDOS_INSTANCE.SYSTEME_INSTANCE.KEY_DEL 	AND this.Curseur_Pos < Len(this.Buffer_commande) Then
+			this.Buffer_commande = LEFT(this.Buffer_commande, this.Curseur_Pos) & MID(this.Buffer_commande, this.Curseur_Pos + 2)
+			this.Modifie = TRUE
+		End if
+		if NOT this.Curseur_Pos = Pos_Avant Then this.Modifie = TRUE
+		
+		' Pas d'historique pendant une question
+		if this.HOOK_Console = TRUE Then exit sub
 		
 		' Touche BAS "{255}P"
 		IF asc(MID(Touche, 2)) = 80 THEN 
@@ -658,10 +681,9 @@ Sub _CONSOLE_Cpcdos_OSx__.Entre_ligne(Touche as string, RetourCCP as String)
 	exit sub
 	' Touche ECHAP
 	ElseIf asc(Touche) = 27 then 
-		' Si on presse ECHAP, on remplit le buffer d'espaces pour effacer les caracteres sur l'ecran
-		this.Buffer_commande = space(len(this.Buffer_commande))
-		' On active l'etat"
-		this.Echap_annule_cmd = TRUE
+		' Effacer la ligne
+		this.Buffer_commande = ""
+		this.Curseur_Pos = 0
 		this.Modifie = TRUE
 		
 		exit sub
@@ -709,10 +731,11 @@ Sub _CONSOLE_Cpcdos_OSx__.Entre_ligne(Touche as string, RetourCCP as String)
 		' Si on appuie sur la touche backspace
 		this.modifie = TRUE
 		
-		this.Backspace_suppr = TRUE
-		
-		' On remplace le dernier caractere par un espace pour l'effacer sur l'ecran
-		this.Buffer_commande = LEFT(this.Buffer_commande, Len(this.Buffer_commande) - 1) & " "
+		' Supprimer le caractere place avant le curseur
+		if this.Curseur_Pos > 0 Then
+			this.Buffer_commande = LEFT(this.Buffer_commande, this.Curseur_Pos - 1) & MID(this.Buffer_commande, this.Curseur_Pos + 1)
+			this.Curseur_Pos -= 1
+		End if
 
 		exit sub
 	
@@ -730,10 +753,139 @@ Sub _CONSOLE_Cpcdos_OSx__.Entre_ligne(Touche as string, RetourCCP as String)
 	
 	End if
 	
+	' Inserer a l'emplacement du curseur
 	this.Modifie = TRUE
-	this.Buffer_commande = this.Buffer_commande + Touche
-
+	this.Buffer_commande = LEFT(this.Buffer_commande, this.Curseur_Pos) & Touche & MID(this.Buffer_commande, this.Curseur_Pos + 1)
+	this.Curseur_Pos += Len(Touche)
+	
 End sub
+
+Function _CONSOLE_Cpcdos_OSx__.Lire_Touche() as String
+	' Inkey, sans les doublons : FreeBASIC empile deux fois les touches etendues du clavier
+	'  (fleches, debut, fin, suppr...), une seule fois celles du pave numerique
+	
+	Dim Touche as String = this.Touche_Attente
+	this.Touche_Attente = ""
+	
+	if Touche = "" Then Touche = Inkey
+	
+	if Len(Touche) = 2 AND asc(Touche) = 255 Then
+		this.Touche_Attente = Inkey
+		if this.Touche_Attente = Touche Then this.Touche_Attente = ""
+	End if
+	
+	return Touche
+End Function
+
+Function _CONSOLE_Cpcdos_OSx__.Mode_Texte() as boolean
+	' La console est-elle a l'ecran ? Sinon c'est l'interface graphique ou l'ecran de demarrage
+	
+	if CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Exec = TRUE AND CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Mode = TRUE Then return FALSE
+	if CPCDOS_INSTANCE.Thread_BootScreen > 0 Then return FALSE
+	
+	return TRUE
+End Function
+
+Sub _CONSOLE_Cpcdos_OSx__.Afficher_Saisie(Invite as String, Colonne as integer)
+	' Affiche la ligne en cours de saisie, puis place le curseur.
+	'  Si elle depasse la largeur de l'ecran, elle defile avec le curseur
+	
+	Dim Largeur as integer = LoWord(WIDTH())
+	Dim Place 	as integer = Largeur - Colonne - Len(Invite)	' La derniere colonne reste libre
+	if Place < 1 Then Place = 1
+	
+	if this.Curseur_Pos > Len(this.Buffer_commande) Then this.Curseur_Pos = Len(this.Buffer_commande)
+	if this.Curseur_Pos < 0 Then this.Curseur_Pos = 0
+	
+	if this.Saisie_Debut > this.Curseur_Pos 		Then this.Saisie_Debut = this.Curseur_Pos
+	if this.Saisie_Debut < this.Curseur_Pos - Place Then this.Saisie_Debut = this.Curseur_Pos - Place
+	if Len(this.Buffer_commande) <= Place 			Then this.Saisie_Debut = 0
+	
+	Dim Texte 	as String = Invite & MID(this.Buffer_commande, this.Saisie_Debut + 1, Place)
+	Dim Taille 	as integer = Len(Texte)
+	
+	' Effacer ce qui reste de l'affichage precedent
+	if this.Saisie_Taille > Taille Then Texte &= SPACE(this.Saisie_Taille - Taille)
+	Texte = LEFT(Texte, Largeur - Colonne)
+	this.Saisie_Taille = Taille
+	
+	this.Cacher_Curseur()
+	
+	Locate CSRLIN, Colonne
+	DEBUG(Texte, CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_normal, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CONS, "")
+	Locate CSRLIN, Colonne + Len(Invite) + this.Curseur_Pos - this.Saisie_Debut
+	
+	this.Montrer_Curseur()
+End Sub
+
+Sub _CONSOLE_Cpcdos_OSx__.Inverser_Curseur()
+	' La console est un ecran graphique, ou FreeBASIC ne dessine pas de curseur.
+	'  Un trait inverse le bas du caractere ; l'inverser encore une fois l'efface
+	
+	Dim as integer Ecran_X, Ecran_Y, Bits, Octets, Pas
+	ScreenInfo Ecran_X, Ecran_Y, Bits, Octets, Pas
+	
+	ScreenLock
+	Dim Ecran as ubyte ptr = ScreenPtr
+	if NOT Ecran = NULL AND this.Curseur_Y + 2 <= Ecran_Y AND this.Curseur_X + this.Curseur_Largeur <= Ecran_X Then
+		' Palette : 15 echange le noir et le blanc. En RVB, tous les bits
+		Dim Masque as ubyte = IIF(Octets = 1, &h0F, &hFF)
+		
+		For Ligne as integer = this.Curseur_Y to this.Curseur_Y + 1
+			For Octet as integer = this.Curseur_X * Octets to (this.Curseur_X + this.Curseur_Largeur) * Octets - 1
+				Ecran[Ligne * Pas + Octet] = Ecran[Ligne * Pas + Octet] XOR Masque
+			Next Octet
+		Next Ligne
+	End if
+	ScreenUnlock this.Curseur_Y, this.Curseur_Y + 1
+End Sub
+
+Sub _CONSOLE_Cpcdos_OSx__.Montrer_Curseur()
+	this.Curseur_Temps = Timer
+	if this.Curseur_Affiche = TRUE OR this.Mode_Texte() = FALSE Then exit sub
+	
+	Dim as integer Ecran_X, Ecran_Y
+	ScreenInfo Ecran_X, Ecran_Y
+	
+	if ScreenPtr = NULL Then
+		' Vrai mode texte : le curseur de la carte graphique suffit
+		Locate , , 1
+		exit sub
+	End if
+	
+	Dim Hauteur as integer = Ecran_Y \ HiWord(WIDTH())
+	
+	this.Curseur_Largeur 	= Ecran_X \ LoWord(WIDTH())
+	this.Curseur_X 			= (POS(0) - 1) * this.Curseur_Largeur
+	this.Curseur_Y 			= CSRLIN * Hauteur - 2
+	
+	this.Inverser_Curseur()
+	this.Curseur_Affiche = TRUE
+End Sub
+
+Sub _CONSOLE_Cpcdos_OSx__.Cacher_Curseur()
+	' Appele aussi par DEBUG() avant chaque ecriture : l'ecran peut defiler et emporter le trait
+	
+	if this.Curseur_Affiche = FALSE Then exit sub
+	this.Curseur_Affiche = FALSE
+	
+	if this.Mode_Texte() = TRUE Then this.Inverser_Curseur()
+End Sub
+
+Sub _CONSOLE_Cpcdos_OSx__.Clignoter_Curseur()
+	' Change d'etat toutes les 500 ms
+	
+	if ABS(Timer - this.Curseur_Temps) < 0.5 Then exit sub
+	
+	ENTRER_SectionCritique()
+	if this.Curseur_Affiche = TRUE Then
+		this.Cacher_Curseur()
+		this.Curseur_Temps = Timer
+	Else
+		this.Montrer_Curseur()
+	End if
+	SORTIR_SectionCritique()
+End Sub
 
 Sub _CONSOLE_Cpcdos_OSx__.Haut_Console()
 	' Cette fonction permet d'afficher le haut de la console :)
@@ -900,7 +1052,7 @@ Function _CONSOLE_Cpcdos_OSx__.GET_Touche Alias "GET_Touche" (ByVal thread_struc
 	
 	while(EN_VIE)
 		' Liberer le CPU
-		doevents(0) ' 10 ms
+		doevents(10000) ' 10 ms
 		
 		this.HOOK_Console = true
 
@@ -939,7 +1091,7 @@ Function _CONSOLE_Cpcdos_OSx__.GET_Touche Alias "GET_Touche" (ByVal thread_struc
 				
 					' Recuperer le buffer clavier
 					IF Donnees_COM = False Then
-						Touche_inkey = Inkey
+						Touche_inkey = this.Lire_Touche()
 					End if
 					
 					' S'il contient un caractere
@@ -948,34 +1100,15 @@ Function _CONSOLE_Cpcdos_OSx__.GET_Touche Alias "GET_Touche" (ByVal thread_struc
 						' Filter les entres
 						Entre_ligne(Touche_inkey, RetourCCP)
 
-						' Apres avoir presse BACKSPACE
-						if this.Backspace_suppr = TRUE Then
-							' On supprime le dernier caractere
-							this.Buffer_commande = LEFT(this.Buffer_commande, Len(this.Buffer_commande) - 1)
-							
-							this.Backspace_suppr = FALSE
-						End if
-	
 						' Si le thread attend juste UNE touche
 						IF _ARG_1 = 1 Then 
 							ValidationEntree = TRUE
 							
 						Else
-							' Apres avoir presse ECHAP et clear les caracteres, on remet l'etat normal et on vide le buffer
-							if this.Echap_annule_cmd = TRUE Then
-								this.Buffer_commande = ""
-								this.Echap_annule_cmd = FALSE
-							End if
-						
 							IF this.Entrer_exec_cmd = False Then
 								IF _ARG_1 = 2 Then ' Si c'est une question utilisateur
 									Locate _ARG_3, _ARG_2
-									DEBUG(this.Buffer_commande & " ", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_normal, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CONS, "")	
-									
-									' on place le curseur clignotant a la fin de la ligne
-									IF this.Entrer_exec_cmd = FALSE Then
-										Locate CSRLIN, Len(this.Buffer_commande & " ")
-									End if
+									this.Afficher_Saisie("", _ARG_2)
 								End if
 							End if
 						End if
@@ -983,6 +1116,8 @@ Function _CONSOLE_Cpcdos_OSx__.GET_Touche Alias "GET_Touche" (ByVal thread_struc
 						
 					End if
 						
+					this.Clignoter_Curseur()
+					
 					IF this.Entrer_exec_cmd = TRUE Then
 						this.Entrer_exec_cmd = False
 						ValidationEntree = TRUE
@@ -1007,6 +1142,8 @@ Function _CONSOLE_Cpcdos_OSx__.GET_Touche Alias "GET_Touche" (ByVal thread_struc
 						
 						
 						this.Buffer_commande = ""
+						this.Curseur_Pos = 0
+						this.Saisie_Taille = 0
 						
 						Commande_CCP = ""
 						

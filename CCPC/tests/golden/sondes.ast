@@ -1,0 +1,55 @@
+   9 cmd TXT '=== SONDES CCPC phase 0 ==='
+  12 set 'S1_A' = '"abc"'
+  13 set 'S1_B' = 'abc'
+  14 cmd TXT 'S1 A=[' . $S1_A . '] B=[' . $S1_B . ']'
+  15 if $S1_A == 'abc' [guard]
+  15   cmd TXT 'S1 IF-A-EGAL'
+  16 if $S1_B == 'abc' [guard]
+  16   cmd TXT 'S1 IF-B-EGAL'
+  19 set 'S2_V' = '\x5c#NULL'
+  20 if $S2_V == '' [guard]
+  20   cmd TXT 'S2 VIDE-EGAL'
+  21 if $S2_V != '' [guard]
+  21   cmd TXT 'S2 VIDE-DIFF'
+  22 if '-1' == '-1'
+  22   cmd TXT 'S2 NEG-EGAL'
+  23 if '01' == '1'
+  23   cmd TXT 'S2 NUM-EGAL'
+  24 if '01' != '1'
+  24   cmd TXT 'S2 NUM-DIFF'
+  27 set 'S3_A' = calc('10 / 4)')
+  28 set 'S3_B' = calc('1 / 3)')
+  29 set 'S3_C' = calc('100000000 * 100000000)')
+  30 set 'S3_E' = calc('1 / 100000)')
+  31 set 'S3_D' = '9'
+  32 inc 'S3_D'
+  33 cmd TXT 'S3 A=[' . $S3_A . '] B=[' . $S3_B . '] C=[' . $S3_C . '] D=[' . $S3_D . '] E=[' . $S3_E . ']'
+  36 set 'S4_A' = calc('2 + 3 * 4)')
+  37 set 'S4_B' = calc('(2 + 3) * 4)')
+  38 set 'S4_C' = calc('5 - -2)')
+  39 set 'S4_D' = calc('10 - 2 - 3)')
+  40 set 'S4_E' = calc('10 - 2 + 3)')
+  41 set 'S4_F' = calc('8 / 4 * 2)')
+  42 cmd TXT 'S4 A=[' . $S4_A . '] B=[' . $S4_B . '] C=[' . $S4_C . '] D=[' . $S4_D . '] E=[' . $S4_E . '] F=[' . $S4_F . ']'
+  46 exe return 'CCPC\x5cTESTS\x5cPHASE0\x5cSONDES_L.CPC'
+  49 set 'S6_N' = '0'
+  50 label S6_BOUCLE
+  51 inc 'S6_N'
+  52 if $S6_N < '3' [guard]
+  53   cmd TXT 'S6 DANS-IF ' . $S6_N
+  54   goto S6_BOUCLE
+  56 cmd TXT 'S6 APRES-BOUCLE ' . $S6_N
+  57 if '1' == '2'
+  58   cmd TXT 'S6 ERREUR-BRANCHE-FAUSSE'
+     else
+  60   cmd TXT 'S6 SINON-OK'
+  65 declare sonde.echo(valeur) : LEVEL(2) level 2
+  66 function sonde.echo(valeur)
+  67   return '[' . $valeur . ']'
+  69 set 'S7_X' = 'bonjour'
+  70 set 'S7_R' = call sonde.echo($S7_X)
+  71 cmd TXT 'S7 R=' . $S7_R
+  74 cmd TXT 'S8 ce texte contient CLS/ au milieu'
+  76 cmd TXT '=== FIN SONDES ==='
+---
+54: attention: GOTO/ dans un IF/ multiligne : arret du noyau a la 65e sortie

@@ -1,0 +1,19 @@
+// G1 : boite de message puis fenetre de copie, bureau demarre
+demarrer/
+ccp/ /pause 1000
+set/ HANDLE_H = /F:gui.msgbox.window(boite_g1, Essai, 200, 350, 300, 200, 100, 110, 120, info.png)
+/F:gui.msgbox.text(boite_g1, %HANDLE_H%, Un message, 10, 10, 200, 30)
+/F:gui.msgbox.icon(boite_g1, %HANDLE_H%, 10, 50, info.png)
+/F:gui.msgbox.button(boite_g1, %HANDLE_H%, ok, OK, 10, 100, 80, 30, BTN_BLUE.PNG, )
+txt/ handle %HANDLE_H%
+ccp/ /set.level = 3
+set/ CPC_SYS.IO.COPY_GUI.SRC = KRNL/A.TXT
+set/ CPC_SYS.IO.COPY_GUI.DST = TEMP/A.TXT
+set/ CPC_SYS.IO.COPY_GUI.PCT = 10
+set/ CPC_SYS.IO.COPY_GUI.SPEED = 4096
+set/ CPC_SYS.IO.COPY_GUI.CANCEL = 0
+set/ CPC_SYS.IO.COPY_GUI.DONE = 1
+set/ CPC_SYS.IO.COPY_GUI.RESULT = 1
+ccp/ /set.level = 2
+// COPY.CPC finit par return/, qui arrete aussi l'appelant : a laisser en dernier
+exe/ & KRNL/CONFIG/ENV_GUI/COPY.CPC

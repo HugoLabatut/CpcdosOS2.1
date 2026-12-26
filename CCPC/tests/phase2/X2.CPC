@@ -1,0 +1,39 @@
+txt/ X2 PID=%_EXE_PID_% DIR=%_EXE_PATH_DIR_% P=%_EXE_PATH_%
+set/ E = 
+set/ W = w
+set/ S = fin\
+txt/ X2 [%E%%W%] [%W%%E%%W%] [%S%%W%] [%E%\%W%\%]
+set/ PC = %W
+txt/ X2 [%PC%%W%]
+set/ PC2 = a%W
+txt/ X2 [%PC2%%W%]
+set/ NL = %CPC.CRLF%x
+txt/ X2 NL=%NL%
+@ txt/ X2 fantome espace
+@#Y txt/ X2 capture %W%
+txt/ X2 Y=[%Y%]
+set/ A = 1
+set/ AA = %A%%A%
+set/ B=colle
+set/ C =%W%
+txt/ X2 [%AA%] [%B%] [%C%]
+fix/ T[1 A 3] = q
+txt/ X2 [%T[3]%] [%T[A]%]
+if/ "a" = "a" alors: txt/ X2 FR
+si/ "a" N= "b" alors: aller/ F
+txt/ X2 NON
+:F:
+txt/CLS/ x
+if/ "a" == "a" then: txt/ X2 DEUX then: x
+if/ "a" == "a" txt/ X2 SANSTHEN
+if/ a == a then: txt/ X2 NON
+if/ "a"=="a" then: txt/ X2 NON
+set/ K = "1" == "1" then: txt/ X2 INJ
+if/ "%K%" == "z" then: txt/ X2 NON
+if/ "1" == "1" then: txt/ %W% \#NO-VAR
+if/ "1" == "1" then: goto/ G
+txt/ X2 NON
+:G:
+if/ "1" == "2" then: txt/ X2 NON else: if/ "1" == "1" then: txt/ X2 ELSEIF
+stop/
+txt/ X2 NON

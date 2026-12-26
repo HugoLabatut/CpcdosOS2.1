@@ -1,0 +1,7 @@
+set/ I = 0
+:B:
+set/ R = /C(%I% * 2 + 1)
+set/ S = /C(%I% + 7)
+set/ I++
+if/ "%I%" < "100000" then: goto/ B
+txt/ %R% %S%

@@ -36,6 +36,7 @@
 #include "Func_cpi.h"
 
 #include "core.h"
+#include "attente.h"
 
 // #include "leakchk.h"
 
@@ -52,91 +53,23 @@ namespace cpinti
 	namespace gestionnaire_tache
 	{ 
 	
+		// La charge du CPU vient du temps ou le processeur est a l'arret (attente.cpp)
 		void IamInLive()
 		{
-			// Ne pas calculer si le CPU est en evaluation
-			if(EVALUATION_CPU == false)
-			{
-				begin_SectionCritique();
-				
-				// Cette fonction met a jour les cycles CPU
-				//  ce qui permet d'estimer avec une precision de 60%
-				//  de la charge du CPU
-				InLiveCompteur++;
-				if(InLiveCompteur > 27483600) // unsigned long
-					InLiveCompteur = 0; // On reinitialise pour eviter les plantages
-				
-				
-				// Ceci permet d'economiser du temps CPU
-				saut_comptage++;
-				if(saut_comptage > 24)
-				{
-					saut_comptage = 0;
-					time(&Temps_Actuel);
-					
-					
-					Temps_total = difftime(Temps_Actuel, Temps_Depart);
-
-					
-					if(Temps_total >= 1) // Si 1 seconde
-					{
-						NombreCycles = InLiveCompteur;
-						InLiveCompteur = 0; // On reset le compteur
-						time(&Temps_Depart);
-					}
-				}
-				
-				end_SectionCritique();
-			}
 		}
-		 
+		
 		void eval_cycle_cpu()
 		{
-			// Permet d'evaluer le CPU de maniere breve en 1 seconde
-			
-			// Notifier pour ne pas fausser le resultat
-			EVALUATION_CPU = true;
-			
-			time(&Temps_Actuel);
-			time(&Temps_Depart);
-
-			InLiveCompteur = 0;
-			while(Temps_total <= 1)
-			{
-				InLiveCompteur++;
-				if(InLiveCompteur > 27483600) // unsigned long
-				if(InLiveCompteur > 27483600) // unsigned long
-					break; // On reinitialise pour eviter les plantages
-				
-				doevents(1);
-				
-				time(&Temps_Actuel);
-					
-					
-				Temps_total = difftime(Temps_Actuel, Temps_Depart);
-			}
-			
-			// Recuperer le nombre MAX de cycles
-			NombreCyles_MAX = (InLiveCompteur * 3) - (InLiveCompteur / 4); // 3 car il y a 3 ImInLive()
-			
-			EVALUATION_CPU = false;
 		}
 		
 		unsigned long get_cycle_MAX_cpu()
 		{
-			if(NombreCyles_MAX <= 0)
-				NombreCyles_MAX = 10;
-			return NombreCyles_MAX;
+			return 1000;
 		}
 		
 		unsigned long get_cycle_cpu()
 		{
-			if(NombreCycles > NombreCyles_MAX)
-				return NombreCyles_MAX;
-			else if(NombreCycles <= 0)
-				return 0;
-			else
-				return NombreCycles;
+			return attente_repos_pour_mille();
 		}
 
 
@@ -184,7 +117,6 @@ namespace cpinti
 						"core::gestionnaire_tache", "initialiser_Multitache()",
 						Ligne_saute, Alerte_surbrille, Date_avec, Ligne_r_normal);
 			
-			time(&Temps_Depart);
 			
 			
 			// Interdire toutes interruptions
@@ -765,7 +697,6 @@ namespace cpinti
 		
 	
 	
-		static bool Alterner = false;
 		static bool Executer = false;
 		void Interruption_Timer(long Priorite)
 		{	
@@ -791,8 +722,6 @@ namespace cpinti
 
 					Liste_Threads[Thread_en_cours].Priorite_count = 0;
 					Executer = true;
-					Alterner = false;
-					
 				}
 
 				// Liste_Threads[Thread_en_cours].Priorite_count++;
@@ -804,24 +733,9 @@ namespace cpinti
 					
 				// }
 
-				if(Alterner == true)
-				{
-
-					Alterner = false;
-					
-					end_SectionCritique();
-					__dpmi_yield();
-					begin_SectionCritique();
-
-				}
-				else
-					Alterner = true;
-
-
 				if(Executer == true)
 				{
 					unsigned long Precedent = Thread_en_cours;
-					Alterner = true;
 					Executer = false;
 					
 					// fprintf(stdout, " ****** SWITCH ! %u -->", Thread_en_cours);
@@ -883,6 +797,29 @@ namespace cpinti
 				end_SectionCritique();
 
 			}
+		}
+
+
+		void Dormir(unsigned long microsecondes)
+		{
+			// Endort le thread : les autres travaillent, et s'ils dorment tous
+			//  le processeur s'arrete (attente.cpp)
+			
+			Interruption_Timer(1);
+			
+			usleep(microsecondes);
+			
+			// D'autres threads ont tourne entre temps : retrouver qui on est
+			//  (0 : programme principal et Thread_Updater)
+			const pthread_t moi = pthread_self();
+			unsigned long tid = 0;
+			for(unsigned long b = 1; b < MAX_THREAD; b++)
+				if(Liste_Threads[b].PID != 0 && pthread_equal(Liste_Threads[b].thread, moi))
+				{
+					tid = b;
+					break;
+				}
+			Thread_en_cours = tid;
 		}
 
 

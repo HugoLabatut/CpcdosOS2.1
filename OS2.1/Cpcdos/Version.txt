@@ -1,5 +1,56 @@
 
 	= = = = = = = = = = = = = = = = = = = = = = =
+	***         Cpcdos OS2.2 BETA 2.0         ***
+	***       JANVIER 2027 For public         ***
+	= = = = = = = = = = = = = = = = = = = = = = =
+
+
+	#############################
+	##### Cpcdos OSx kernel #####
+	#############################
+
+		[AJOUTS]
+		- [CPCDOSC+] Nouveau CpcdosC+ en C et Assembleur
+		- [KERNEL] Réécriture d'une partie du projet en C et Assembleur
+		- [CONSOLE] Curseur clignotant dans la console CpcdosC+
+					* Déplacement avec GAUCHE, DROITE, DEBUT et FIN
+					* Insertion et suppression (SUPPR, RETOUR) au milieu de la ligne
+					* Défilement des lignes plus longues que l'écran
+					* L'invite ' > ' revient après chaque commande
+
+		[OPTIMISATIONS]
+		- [KERNEL] Horloge rapide par le compteur de cycles du processeur (RDTSC)
+					* L'heure n'avance plus par pas de 55 ms : bureau à 30 images/s au lieu de 18
+					* Repli automatique sur l'horloge DOS pour les 486
+					* SET CPCDOS_CLOCK=DOS avant CPCLDR.EXE force l'horloge DOS
+		- [KERNEL] Les threads inactifs dorment vraiment
+					* Le processeur s'arrête (HLT) quand il n'y a rien à faire, au lieu de rester à 100 %
+					* SET CPCDOS_IDLE=OFF avant CPCLDR.EXE désactive cet arrêt
+		- [CONSOLE] Cpu(1) affiche la charge réelle du processeur
+		- [KERNEL] La mesure du CPU au démarrage n'est plus nécessaire
+		- [GUI] Seules les lignes modifiées sont renvoyées à l'écran
+					* Bureau au repos : 7 lignes par image en moyenne au lieu de 1024
+					* SET CPCDOS_ZONES=OFF avant CPCLDR.EXE renvoie tout l'écran à chaque image
+		- [GUI] Images PNG et JPEG, changement de taille, flou et polices en assembleur
+					* De 5 à plus de 100 fois plus rapide selon la boucle, images identiques au pixel près
+					* La version C de chaque boucle reste la référence : make pixels-test compare les deux
+		- [KERNEL] Le comptage des lignes d'un texte est écrit en C
+		- [KERNEL] Démarrage deux fois plus court
+					* Plus de pauses pour laisser lire les messages : environ 12 secondes en moins
+					* SET CPCDOS_PAUSES=ON avant CPCLDR.EXE rétablit ces pauses
+					* FORMATS.INI est lu une seule fois au lieu d'une fois par valeur
+
+		[CORRECTIONS]
+		- [CONSOLE] Les flèches et la touche SUPPR n'agissent plus deux fois par appui
+		- [KERNEL] L'ordonnanceur ne tourne plus avec les interruptions coupées
+		- [GUI] Le curseur des zones de texte clignote toutes les 500 ms
+		- [GUI] Une fenêtre sans barre de titre ne laisse plus de traits en haut de l'écran
+
+
+-----------------------------------------------------------------------------------------------------------
+
+
+	= = = = = = = = = = = = = = = = = = = = = = =
 	***         Cpcdos OS2.1 BETA 1.7         ***
 	***        00 APRIL 2026 For public       ***
 	= = = = = = = = = = = = = = = = = = = = = = =

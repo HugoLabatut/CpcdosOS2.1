@@ -1,0 +1,10 @@
+declare/ b.f(a) : LEVEL(2)
+function/ b.f(a)
+	return/ [%a%]
+end/ function
+set/ I = 0
+:B:
+set/ R = /F:b.f(%I%)
+set/ I++
+if/ "%I%" < "100000" then: goto/ B
+txt/ %R%

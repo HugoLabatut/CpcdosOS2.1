@@ -1,0 +1,106 @@
+#	CCPC-TRACE v1	2026-12-21 9:57:43	
+#	CCPC-TRACE v1	2026-12-21 10:3:23	
+C	exe/	2	exe/ ccpc\tests\phase0\sondes.cpc
+C	set/	2	SET/ _EXE_PATH_ = ccpc\tests\phase0\sondes.cpc
+V	2	_EXE_PATH_	ccpc\tests\phase0\sondes.cpc
+C	set/	2	SET/ _EXE_PATH_DIR_ = ccpc\tests\phase0
+V	2	_EXE_PATH_DIR_	ccpc\tests\phase0
+C	set/	2	SET/ _EXE_PID_ = 2
+V	2	_EXE_PID_	2
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:3:39
+V	2	_EXE_DATE_	2026-12-21 10:3:39
+L	CCPC\TESTS\PHASE0\SONDES.CPC	9	txt/ === SONDES CCPC phase 0 ===
+C	txt/	2	txt/ === SONDES CCPC phase 0 ===
+L	CCPC\TESTS\PHASE0\SONDES.CPC	12	set/ S1_A = "abc"
+C	set/	2	set/ S1_A = "abc"
+V	2	S1_A	"abc"
+L	CCPC\TESTS\PHASE0\SONDES.CPC	13	set/ S1_B = abc
+C	set/	2	set/ S1_B = abc
+V	2	S1_B	abc
+L	CCPC\TESTS\PHASE0\SONDES.CPC	14	txt/ S1 A=[%S1_A%] B=[%S1_B%]
+C	txt/	2	txt/ S1 A=["abc"] B=[abc]
+L	CCPC\TESTS\PHASE0\SONDES.CPC	15	if/ "%S1_A%" == "abc" then: txt/ S1 IF-A-EGAL
+C	if/	2	if/ ""abc"" == "abc" then: txt/ S1 IF-A-EGAL
+R	SI:FAUX		
+L	CCPC\TESTS\PHASE0\SONDES.CPC	16	if/ "%S1_B%" == "abc" then: txt/ S1 IF-B-EGAL
+C	if/	2	if/ "abc" == "abc" then: txt/ S1 IF-B-EGAL
+C	txt/	2	txt/ S1 IF-B-EGAL
+L	CCPC\TESTS\PHASE0\SONDES.CPC	19	set/ S2_V = \#NULL
+C	set/	2	set/ S2_V = \#NULL
+V	2	S2_V	\#NULL
+L	CCPC\TESTS\PHASE0\SONDES.CPC	20	if/ "%S2_V%" == "" then: txt/ S2 VIDE-EGAL
+C	if/	2	if/ "" == "" then: txt/ S2 VIDE-EGAL
+C	txt/	2	txt/ S2 VIDE-EGAL
+L	CCPC\TESTS\PHASE0\SONDES.CPC	21	if/ "%S2_V%" != "" then: txt/ S2 VIDE-DIFF
+C	if/	2	if/ "" != "" then: txt/ S2 VIDE-DIFF
+R	SI:FAUX		
+L	CCPC\TESTS\PHASE0\SONDES.CPC	22	if/ "-1" == "-1" then: txt/ S2 NEG-EGAL
+C	if/	2	if/ "-1" == "-1" then: txt/ S2 NEG-EGAL
+C	txt/	2	txt/ S2 NEG-EGAL
+L	CCPC\TESTS\PHASE0\SONDES.CPC	23	if/ "01" == "1" then: txt/ S2 NUM-EGAL
+C	if/	2	if/ "01" == "1" then: txt/ S2 NUM-EGAL
+C	txt/	2	txt/ S2 NUM-EGAL
+L	CCPC\TESTS\PHASE0\SONDES.CPC	24	if/ "01" != "1" then: txt/ S2 NUM-DIFF
+C	if/	2	if/ "01" != "1" then: txt/ S2 NUM-DIFF
+R	SI:FAUX		
+L	CCPC\TESTS\PHASE0\SONDES.CPC	27	set/ S3_A = /C(10 / 4)
+C	set/	2	set/ S3_A = 2.5
+V	2	S3_A	2.5
+L	CCPC\TESTS\PHASE0\SONDES.CPC	28	set/ S3_B = /C(1 / 3)
+C	set/	2	set/ S3_B = 0.3333333333333333
+V	2	S3_B	0.3333333333333333
+L	CCPC\TESTS\PHASE0\SONDES.CPC	29	set/ S3_C = /C(100000000 * 100000000)
+C	set/	2	set/ S3_C = 17
+V	2	S3_C	17
+L	CCPC\TESTS\PHASE0\SONDES.CPC	30	set/ S3_D = 9
+C	set/	2	set/ S3_D = 9
+V	2	S3_D	9
+L	CCPC\TESTS\PHASE0\SONDES.CPC	31	set/ S3_D++
+C	set/	2	set/ S3_D++
+C	set/	2	SET/ S3_D = 10
+V	2	S3_D	10
+L	CCPC\TESTS\PHASE0\SONDES.CPC	32	txt/ S3 A=[%S3_A%] B=[%S3_B%] C=[%S3_C%] D=[%S3_D%]
+C	txt/	2	txt/ S3 A=[2.5] B=[0.3333333333333333] C=[17] D=[10]
+L	CCPC\TESTS\PHASE0\SONDES.CPC	35	set/ S4_A = /C(2 + 3 * 4)
+C	set/	2	set/ S4_A = 14
+V	2	S4_A	14
+L	CCPC\TESTS\PHASE0\SONDES.CPC	36	set/ S4_B = /C((2 + 3) * 4)
+C	set/	2	set/ S4_B = 20
+V	2	S4_B	20
+L	CCPC\TESTS\PHASE0\SONDES.CPC	37	set/ S4_C = /C(5 - -2)
+C	set/	2	set/ S4_C = 5
+V	2	S4_C	5
+L	CCPC\TESTS\PHASE0\SONDES.CPC	38	set/ S4_D = /C(10 - 2 - 3)
+C	set/	2	set/ S4_D = 5
+V	2	S4_D	5
+L	CCPC\TESTS\PHASE0\SONDES.CPC	39	txt/ S4 A=[%S4_A%] B=[%S4_B%] C=[%S4_C%] D=[%S4_D%]
+C	txt/	2	txt/ S4 A=[14] B=[20] C=[5] D=[5]
+L	CCPC\TESTS\PHASE0\SONDES.CPC	42	exe/ CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	exe/	2	exe/ CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\PHASE0\SONDES_L.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\PHASE0
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\PHASE0
+C	set/	2	SET/ _EXE_PID_ = 2
+V	2	_EXE_PID_	2
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:3:39
+V	2	_EXE_DATE_	2026-12-21 10:3:39
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	2	goto/ L33
+C	goto/	2	goto/ L33
+R	ALLER/ L33		
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	68	txt/ S5 label L33
+C	txt/	2	txt/ S5 label L33
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	69	goto/ L35
+C	goto/	2	goto/ L35
+R	ALLER/ L35		
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	73	txt/ S5 label L35
+C	txt/	2	txt/ S5 label L35
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	74	txt/ S5 FIN
+C	txt/	2	txt/ S5 FIN
+R	&NONRETOUR		
+C	ccp/	2	ccp/ /trace = 0
+#	CCPC-TRACE fin	2026-12-21 10:3:48	

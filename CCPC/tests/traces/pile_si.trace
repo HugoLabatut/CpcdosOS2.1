@@ -1,0 +1,664 @@
+#	CCPC-TRACE v1	2026-12-21 10:22:5	
+L	KRNL\KRNL.CPC	100	EXE/ & CCPC\TESTS\RUN\SONDES_P.CPC
+C	exe/	2	EXE/ & CCPC\TESTS\RUN\SONDES_P.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\SONDES_P.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\SONDES_P.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:22:5
+V	2	_EXE_DATE_	2026-12-21 10:22:5
+L	CCPC\TESTS\RUN\SONDES_P.CPC	5	set/ P_N = 0
+C	set/	2	set/ P_N = 0
+V	2	P_N	0
+L	CCPC\TESTS\RUN\SONDES_P.CPC	6	:P_BOUCLE:
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 1
+V	2	P_N	1
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "1" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 2
+V	2	P_N	2
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "2" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 3
+V	2	P_N	3
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "3" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 4
+V	2	P_N	4
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "4" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 5
+V	2	P_N	5
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "5" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 6
+V	2	P_N	6
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "6" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 7
+V	2	P_N	7
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "7" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 8
+V	2	P_N	8
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "8" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 9
+V	2	P_N	9
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "9" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 10
+V	2	P_N	10
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "10" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 11
+V	2	P_N	11
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "11" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 12
+V	2	P_N	12
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "12" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 13
+V	2	P_N	13
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "13" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 14
+V	2	P_N	14
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "14" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 15
+V	2	P_N	15
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "15" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 16
+V	2	P_N	16
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "16" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 17
+V	2	P_N	17
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "17" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 18
+V	2	P_N	18
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "18" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 19
+V	2	P_N	19
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "19" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 20
+V	2	P_N	20
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "20" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 21
+V	2	P_N	21
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "21" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 22
+V	2	P_N	22
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "22" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 23
+V	2	P_N	23
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "23" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 24
+V	2	P_N	24
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "24" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 25
+V	2	P_N	25
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "25" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 26
+V	2	P_N	26
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "26" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 27
+V	2	P_N	27
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "27" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 28
+V	2	P_N	28
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "28" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 29
+V	2	P_N	29
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "29" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 30
+V	2	P_N	30
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "30" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 31
+V	2	P_N	31
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "31" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 32
+V	2	P_N	32
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "32" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 33
+V	2	P_N	33
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "33" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 34
+V	2	P_N	34
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "34" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 35
+V	2	P_N	35
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "35" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 36
+V	2	P_N	36
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "36" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 37
+V	2	P_N	37
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "37" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 38
+V	2	P_N	38
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "38" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 39
+V	2	P_N	39
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "39" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 40
+V	2	P_N	40
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "40" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 41
+V	2	P_N	41
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "41" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 42
+V	2	P_N	42
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "42" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 43
+V	2	P_N	43
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "43" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 44
+V	2	P_N	44
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "44" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 45
+V	2	P_N	45
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "45" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 46
+V	2	P_N	46
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "46" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 47
+V	2	P_N	47
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "47" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 48
+V	2	P_N	48
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "48" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 49
+V	2	P_N	49
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "49" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 50
+V	2	P_N	50
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "50" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 51
+V	2	P_N	51
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "51" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 52
+V	2	P_N	52
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "52" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 53
+V	2	P_N	53
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "53" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 54
+V	2	P_N	54
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "54" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 55
+V	2	P_N	55
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "55" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 56
+V	2	P_N	56
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "56" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 57
+V	2	P_N	57
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "57" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 58
+V	2	P_N	58
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "58" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 59
+V	2	P_N	59
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "59" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 60
+V	2	P_N	60
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "60" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 61
+V	2	P_N	61
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "61" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 62
+V	2	P_N	62
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "62" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 63
+V	2	P_N	63
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "63" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 64
+V	2	P_N	64
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "64" < "70" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	9	goto/ P_BOUCLE
+C	goto/	2	goto/ P_BOUCLE
+R	ALLER/ P_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES_P.CPC	7	set/ P_N++
+C	set/	2	set/ P_N++
+C	set/	2	SET/ P_N = 65
+V	2	P_N	65
+L	CCPC\TESTS\RUN\SONDES_P.CPC	8	if/ "%P_N%" < "70" then:
+C	if/	2	if/ "65" < "70" then:
+R	SI:ALORS		

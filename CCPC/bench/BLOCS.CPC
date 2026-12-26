@@ -1,0 +1,12 @@
+set/ I = 0
+set/ N = 0
+:B:
+set/ I++
+if/ "%I%" < "50000" then:
+	set/ T[%I%] = %I%/x
+	set/ N++
+else:
+	set/ T[0] = non
+end/ if
+if/ "%I%" < "100000" then: goto/ B
+txt/ %N% %T[50]%

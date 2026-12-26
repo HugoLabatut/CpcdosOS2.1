@@ -1,0 +1,6 @@
+exe/ & CCPC\NEXISTE.CPC
+txt/ VD SUITE-INEXISTANT
+end/ if
+txt/ VD SUITE-ENDIF-SEUL
+else:
+txt/ VD SUITE-ELSE-SEUL

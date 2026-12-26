@@ -14,6 +14,7 @@
 
 #print * GESTIONNAIRE MEMOIRE BITMAP
 
+#include once "pixels.bi"
 #include once "cpcdos.bi"	' Declaration/Fonctions communs
 ' =====================================================================================
 '   							M E M O I R E   B I T M A P
@@ -2009,16 +2010,17 @@ Function _memoire_bitmap.Ecrire_ecran_font(byval bitmap_id as integer, byval Tex
 			IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_DBG_DEBUG() > 0 Then
 				DEBUG("Ecrire_ecran_font() : Getting '" & chr(index_char+32) & "' (ASCII MAP:" & index_char & ") char, position (" & PosCharPX & "x" & PosCharPY & ") size (" & Siz_CharSX & "x" & Siz_CharSY & ").", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_OK, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
 			end if
-			Get ptr_font_src, (PosCharPX, PosCharPY) - STEP (Siz_CharSX - 1, Siz_CharSY - 1), ptr_buffer_char
-
-			
 
 			' Writing char into final buffer with his position
 			IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_DBG_DEBUG() > 0 Then
 				DEBUG("Ecrire_ecran_font() : Writing " & buffer_char & " [0x" & hex(ptr_buffer_char) & "] to buffer " & buffer_text_font & " [0x" & hex(ptr_buffer_text) & "] at " & Texte_PX_accumulation & " in X.", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_OK, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
 			End if
 
-			put ptr_buffer_text, (Texte_PX_accumulation, 0), ptr_buffer_char, (0, 0)-(Siz_CharSX - 1, Siz_CharSY - 1), Custom, @color_font
+			' En 32 bits directement ; sinon par gfxlib, pixel par pixel
+			if px_image_lettre(ptr_buffer_text, Texte_PX_accumulation, ptr_font_src, PosCharPX, PosCharPY, Siz_CharSX, Siz_CharSY, HEX_color_volatile) = false Then
+				Get ptr_font_src, (PosCharPX, PosCharPY) - STEP (Siz_CharSX - 1, Siz_CharSY - 1), ptr_buffer_char
+				put ptr_buffer_text, (Texte_PX_accumulation, 0), ptr_buffer_char, (0, 0)-(Siz_CharSX - 1, Siz_CharSY - 1), Custom, @color_font
+			End if
 
 			' Accumulation char size by char size
 			Texte_PX_accumulation += Siz_CharSX

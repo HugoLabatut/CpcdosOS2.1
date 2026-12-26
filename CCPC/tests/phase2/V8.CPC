@@ -1,0 +1,21 @@
+set/ T[1 TO 3] = z
+set/ T[5..4] = d
+set/ I = 2
+set/ T[%I%] = deux
+txt/ V8 [%T[1]%] [%T[I]%] [%T[3]%] [%T[4]%] [%T[5]%]
+set/ T[I] = litteral
+txt/ V8 [%T[I]%]
+set/ X = a=b
+set/ Y = %X%=%X%
+txt/ V8 [%Y%]
+set/ P = 100% de %X% et %%fin 5 %
+txt/ V8 P=[%P%]
+set/ Q = \%X\% [%X%]
+txt/ V8 Q=[%Q%]
+set/ K = %X%
+set/ M = val %K%
+txt/ V8 M=[%M%]
+set/ REF = v:%X% \#NO-VAR
+txt/ V8 REF=[%REF%]
+set/ BAD!NOM = x
+txt/ V8 FIN

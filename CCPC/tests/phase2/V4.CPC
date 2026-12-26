@@ -1,0 +1,2 @@
+if/ "%ABSENTE_Y%" == "" then: txt/ V4 oui
+txt/ V4 SUITE

@@ -218,6 +218,7 @@ REM Source protege par les droits d'auteur (Dossier No:J8781B5)
 
 ' Les modules CPintiCore
 #include once "CPinti.bi"
+#include once "CCPC.bi"
 
 ' Les modules Cpcdos
 #include once "Debug.bi"
@@ -228,22 +229,23 @@ REM Source protege par les droits d'auteur (Dossier No:J8781B5)
 #include once "CCP_Thrd.bi"
 #include once "Console.bi"
 #include once "CpcdosCP.bi"
+#include once "CCP_IUG.bi"
 
 
 CONST _VJOUR as string 	= "01" 
-CONST _VMOIS as string 	= "04"
-CONST _VANNEE as string = "2026"
+CONST _VMOIS as string 	= "01"
+CONST _VANNEE as string = "2027"
 
 CONST _VERSION_DATEV 	as string = _VJOUR & "-" & _VMOIS & "-" & _VANNEE & "[FR/EN]"
 
 CONST _VERSION_BUILD 	as string = _VANNEE & _VMOIS & _VJOUR & "21"
 
-CONST _VERSION_MAJEUR 	as string = "2.1"
+CONST _VERSION_MAJEUR 	as string = "2.2"
 'CONST _VERSION_ETAT		as string = "HotRelease"
 CONST _VERSION_ETAT		as string = "PUBLIC"
 
-CONST _VERSION_MINEUR 	as string = "beta 1.7"
-CONST _VER_NET_MINEUR 	as string = "BETA1.7"
+CONST _VERSION_MINEUR 	as string = "beta 2.0"
+CONST _VER_NET_MINEUR 	as string = "BETA2.0"
 CONST _VERSION_CCP 		as string = "3.1"
 CONST _VERSION_SCI 		as string = "3.1"
 CONST _VERSION_CONSOLE	as string = "3.1"
@@ -562,6 +564,7 @@ Type __Noyau_Cpcdos_OSx__
 		Declare Function 	Load_Ressources			(Type_rsc as boolean, source as String, Res_X as integer, Res_Y as integer) as integer
 		
 		Declare Function 	Generer_RND				(Debut as double, Fin as double) 								as double
+		Declare Function Generer_Handle	() as integer
 		Declare Function 	get_En_Charge			() 																as boolean
 		Declare Sub 		En_Charge				(oui as boolean)
 		Declare Function 	Creer_processus			(ByRef _STRUCT_PROCESSUS as _STRUCT_PROCESSUS_Cpcdos_OSx__) 	as uinteger

@@ -1,0 +1,404 @@
+#	CCPC-TRACE v1	2026-12-22 20:23:13	
+L	KRNL\KRNL.CPC	100	EXE/ & CCPC\TESTS\RUN\A5.CPC
+C	exe/	2	EXE/ & CCPC\TESTS\RUN\A5.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\A5.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\A5.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:23:13
+V	2	_EXE_DATE_	2026-12-22 20:23:13
+L	CCPC\TESTS\RUN\A5.CPC	1	exe/ & CCPC\TESTS\RUN\W3.CPC
+C	exe/	2	exe/ & CCPC\TESTS\RUN\W3.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\W3.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\W3.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:23:13
+V	2	_EXE_DATE_	2026-12-22 20:23:13
+L	CCPC\TESTS\RUN\W3.CPC	1	set/ T0 = %CPC.TIMER%
+C	set/	2	set/ T0 = 1797970988.36
+V	2	T0	1797970988.36
+L	CCPC\TESTS\RUN\W3.CPC	2	ccp/ /trace = 0
+C	ccp/	2	ccp/ /trace = 0
+#	CCPC-TRACE fin	2026-12-22 20:23:13	
+#	CCPC-TRACE v1	2026-12-22 20:23:16	
+L	CCPC\TESTS\RUN\W3.CPC	8	set/ T1 = %CPC.TIMER%
+C	set/	2	set/ T1 = 1797970989.68
+V	2	T1	1797970989.68
+L	CCPC\TESTS\RUN\W3.CPC	9	declare/ w3.f(a) : LEVEL(2)
+C	declare/	2	declare/ w3.f(a) : LEVEL(2)
+L	CCPC\TESTS\RUN\W3.CPC	10	function/ w3.f(a)
+C	function/	2	function/ w3.f(a)
+R	FONCTION:w3.f(a)		
+L	CCPC\TESTS\RUN\W3.CPC	13	ccp/ /trace = 0
+C	ccp/	2	ccp/ /trace = 0
+#	CCPC-TRACE fin	2026-12-22 20:23:16	
+#	CCPC-TRACE v1	2026-12-22 20:23:22	
+L	CCPC\TESTS\RUN\W3.CPC	20	set/ T2 = %CPC.TIMER%
+C	set/	2	set/ T2 = 1797970993.36
+V	2	T2	1797970993.36
+L	CCPC\TESTS\RUN\W3.CPC	21	ccp/ /trace = 0
+C	ccp/	2	ccp/ /trace = 0
+#	CCPC-TRACE fin	2026-12-22 20:23:22	
+#	CCPC-TRACE v1	2026-12-22 20:23:26	
+L	CCPC\TESTS\RUN\W3.CPC	28	set/ T3 = %CPC.TIMER%
+C	set/	2	set/ T3 = 1797970995.39
+V	2	T3	1797970995.39
+R	&RETOUR		
+L	CCPC\TESTS\RUN\A5.CPC	2	exe/ & CCPC\TESTS\RUN\C2.CPC
+C	exe/	2	exe/ & CCPC\TESTS\RUN\C2.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\C2.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\C2.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-22 20:23:26
+V	2	_EXE_DATE_	2026-12-22 20:23:26
+L	CCPC\TESTS\RUN\C2.CPC	1	set/ C = /C(-4 + 100/(-1))
+C	set/	2	set/ C = -4+100/(-1))
+V	2	C	-4+100/(-1))
+L	CCPC\TESTS\RUN\C2.CPC	2	set/ C = /C(((0)))
+C	set/	2	set/ C = ((0)))
+V	2	C	((0)))
+L	CCPC\TESTS\RUN\C2.CPC	3	set/ C = /C(2.5-2.5--4 * (100-1000000))
+C	set/	2	set/ C = 0
+V	2	C	0
+L	CCPC\TESTS\RUN\C2.CPC	4	set/ C = /C(1 - -1)
+C	set/	2	set/ C = 1
+V	2	C	1
+L	CCPC\TESTS\RUN\C2.CPC	5	set/ C = /C((10))
+C	set/	2	set/ C = (10))
+V	2	C	(10))
+L	CCPC\TESTS\RUN\C2.CPC	6	set/ C = /C((12)*12+12 - 0.1 - 2.5)
+C	set/	2	set/ C = (12)*12+12-0.1-2.5)
+V	2	C	(12)*12+12-0.1-2.5)
+L	CCPC\TESTS\RUN\C2.CPC	7	set/ C = /C(0.1)
+C	set/	2	set/ C = 0.1
+V	2	C	0.1
+L	CCPC\TESTS\RUN\C2.CPC	8	set/ C = /C(100)
+C	set/	2	set/ C = 100
+V	2	C	100
+L	CCPC\TESTS\RUN\C2.CPC	9	set/ C = /C(1000000)
+C	set/	2	set/ C = 1000000
+V	2	C	1000000
+L	CCPC\TESTS\RUN\C2.CPC	10	set/ C = /C(2.5)
+C	set/	2	set/ C = 2.5
+V	2	C	2.5
+L	CCPC\TESTS\RUN\C2.CPC	11	set/ C = /C(0.1 + -1 + 12*100+3 * -1 / 0.1)
+C	set/	2	set/ C = -1228.1-1229-30
+V	2	C	-1228.1-1229-30
+L	CCPC\TESTS\RUN\C2.CPC	12	set/ C = /C((2.5))
+C	set/	2	set/ C = (2.5))
+V	2	C	(2.5))
+L	CCPC\TESTS\RUN\C2.CPC	13	set/ C = /C((3))
+C	set/	2	set/ C = (3))
+V	2	C	(3))
+L	CCPC\TESTS\RUN\C2.CPC	14	set/ C = /C(100 * 12 / 1/(3*10))
+C	set/	2	set/ C = 40
+V	2	C	40
+L	CCPC\TESTS\RUN\C2.CPC	15	set/ C = /C((2.5-1000000 * 12 + 7))
+C	set/	2	set/ C = -11999997.5-11999997.5
+V	2	C	-11999997.5-11999997.5
+L	CCPC\TESTS\RUN\C2.CPC	16	set/ C = /C(1000000 - 2.5/2.5 * -1)
+C	set/	2	set/ C = 999997.5
+V	2	C	999997.5
+L	CCPC\TESTS\RUN\C2.CPC	17	set/ C = /C((1000000)/7+-4 / 0)
+C	set/	2	set/ C = (1000000)/7+-4/0)
+V	2	C	(1000000)/7+-4/0)
+L	CCPC\TESTS\RUN\C2.CPC	18	set/ C = /C((-1))
+C	set/	2	set/ C = (-1))
+V	2	C	(-1))
+L	CCPC\TESTS\RUN\C2.CPC	19	set/ C = /C((7-10 - 1000000 * 2))
+C	set/	2	set/ C = -1999997
+V	2	C	-1999997
+L	CCPC\TESTS\RUN\C2.CPC	20	set/ C = /C(3 + (-4) + 1)
+C	set/	2	set/ C = 3+(-4)+1)
+V	2	C	3+(-4)+1)
+L	CCPC\TESTS\RUN\C2.CPC	21	set/ C = /C(-1+1000000 - 1/-4)
+C	set/	2	set/ C = 0+999999.25-0.25-4)
+V	2	C	0+999999.25-0.25-4)
+L	CCPC\TESTS\RUN\C2.CPC	22	set/ C = /C(12+0 - 0+0.1)
+C	set/	2	set/ C = 11.9
+V	2	C	11.9
+L	CCPC\TESTS\RUN\C2.CPC	23	set/ C = /C(100+12)
+C	set/	2	set/ C = 112
+V	2	C	112
+L	CCPC\TESTS\RUN\C2.CPC	24	set/ C = /C((0.1 - 1))
+C	set/	2	set/ C = -0.9
+V	2	C	-0.9
+L	CCPC\TESTS\RUN\C2.CPC	25	set/ C = /C((12 * -4))
+C	set/	2	set/ C = -48
+V	2	C	-48
+L	CCPC\TESTS\RUN\C2.CPC	26	set/ C = /C(((12/10)))
+C	set/	2	set/ C = (0+(1.2)+0)
+V	2	C	(0+(1.2)+0)
+L	CCPC\TESTS\RUN\C2.CPC	27	set/ C = /C((-4) + (2.5) + 2.5)
+C	set/	2	set/ C = (-4)+(2.5)+2.5)
+V	2	C	(-4)+(2.5)+2.5)
+L	CCPC\TESTS\RUN\C2.CPC	28	set/ C = /C(1 / 1000000)
+C	set/	2	set/ C = -5
+V	2	C	-5
+L	CCPC\TESTS\RUN\C2.CPC	29	set/ C = /C(-4/2)
+C	set/	2	set/ C = -2
+V	2	C	-2
+L	CCPC\TESTS\RUN\C2.CPC	30	set/ C = /C(2.5/(0.1) - 1000000*12/100)
+C	set/	2	set/ C = 2.5/(0.1)-1000000*12/100)
+V	2	C	2.5/(0.1)-1000000*12/100)
+L	CCPC\TESTS\RUN\C2.CPC	31	set/ C = /C(7 - -4+-4)
+C	set/	2	set/ C = 3
+V	2	C	3
+L	CCPC\TESTS\RUN\C2.CPC	32	set/ C = /C(7 * 0/1)
+C	set/	2	set/ C = 0
+V	2	C	0
+L	CCPC\TESTS\RUN\C2.CPC	33	set/ C = /C((1000000*10)-100)
+C	set/	2	set/ C = 9999900
+V	2	C	9999900
+L	CCPC\TESTS\RUN\C2.CPC	34	set/ C = /C(12 / 1)
+C	set/	2	set/ C = 12
+V	2	C	12
+L	CCPC\TESTS\RUN\C2.CPC	35	set/ C = /C(-1 - 1000000)
+C	set/	2	set/ C = 1000001
+V	2	C	1000001
+L	CCPC\TESTS\RUN\C2.CPC	36	set/ C = /C(3 + 1*3 - 3)
+C	set/	2	set/ C = 3
+V	2	C	3
+L	CCPC\TESTS\RUN\C2.CPC	37	set/ C = /C((0))
+C	set/	2	set/ C = (0))
+V	2	C	(0))
+L	CCPC\TESTS\RUN\C2.CPC	38	set/ C = /C(7/-1+2.5/(1 - 2))
+C	set/	2	set/ C = 0+8-1)
+V	2	C	0+8-1)
+L	CCPC\TESTS\RUN\C2.CPC	39	set/ C = /C((7)*(2.5) - 2 - 7)
+C	set/	2	set/ C = (7)*(2.5)-2-7)
+V	2	C	(7)*(2.5)-2-7)
+L	CCPC\TESTS\RUN\C2.CPC	40	set/ C = /C(3+2)
+C	set/	2	set/ C = 5
+V	2	C	5
+L	CCPC\TESTS\RUN\C2.CPC	41	set/ C = /C(1 * 12+2.5 + (-1))
+C	set/	2	set/ C = 1*12+2.5+(-1))
+V	2	C	1*12+2.5+(-1))
+L	CCPC\TESTS\RUN\C2.CPC	42	set/ C = /C(12 * 3)
+C	set/	2	set/ C = 36
+V	2	C	36
+L	CCPC\TESTS\RUN\C2.CPC	43	set/ C = /C(7 + -1 * -4-0.1+-1 - -4 - 0.1)
+C	set/	2	set/ C = 5.9
+V	2	C	5.9
+L	CCPC\TESTS\RUN\C2.CPC	44	set/ C = /C((2.5) * -4)
+C	set/	2	set/ C = (2.5)*-4)
+V	2	C	(2.5)*-4)
+L	CCPC\TESTS\RUN\C2.CPC	45	set/ C = /C(2 * -4 - 1000000/100 - 100/1000000 - 2.5)
+C	set/	2	set/ C = 0+10007.9999-2.5)
+V	2	C	0+10007.9999-2.5)
+L	CCPC\TESTS\RUN\C2.CPC	46	set/ C = /C((1 - 0--1))
+C	set/	2	set/ C = 1
+V	2	C	1
+L	CCPC\TESTS\RUN\C2.CPC	47	set/ C = /C(((0)) + 100*3+2.5/2.5)
+C	set/	2	set/ C = ((0))+100*3+2.5/2.5)
+V	2	C	((0))+100*3+2.5/2.5)
+L	CCPC\TESTS\RUN\C2.CPC	48	set/ C = /C((10 / -4))
+C	set/	2	set/ C = -2.5
+V	2	C	-2.5
+L	CCPC\TESTS\RUN\C2.CPC	49	set/ C = /C(1 + 0.1 + 0)
+C	set/	2	set/ C = 1.1
+V	2	C	1.1
+L	CCPC\TESTS\RUN\C2.CPC	50	set/ C = /C(0.1/2/2-2.5 * -4)
+C	set/	2	set/ C = 0.02500000000000036
+V	2	C	0.02500000000000036
+L	CCPC\TESTS\RUN\C2.CPC	51	set/ C = /C(0.1 / 100*100 * (1))
+C	set/	2	set/ C = 0.1/100*100*(1))
+V	2	C	0.1/100*100*(1))
+L	CCPC\TESTS\RUN\C2.CPC	52	set/ C = /C(1 + (1000000) / 7)
+C	set/	2	set/ C = 1+(1000000)/7)
+V	2	C	1+(1000000)/7)
+L	CCPC\TESTS\RUN\C2.CPC	53	set/ C = /C((100)-100+12 / 2.5)
+C	set/	2	set/ C = (100)-100+12/2.5)
+V	2	C	(100)-100+12/2.5)
+L	CCPC\TESTS\RUN\C2.CPC	54	set/ C = /C(0.1*3 - 2.5+2.5)
+C	set/	2	set/ C = -4.7
+V	2	C	-4.7
+L	CCPC\TESTS\RUN\C2.CPC	55	set/ C = /C(((1)))
+C	set/	2	set/ C = ((1)))
+V	2	C	((1)))
+L	CCPC\TESTS\RUN\C2.CPC	56	set/ C = /C(7*2.5 - -1*1000000 - -1)
+C	set/	2	set/ C = 17.5
+V	2	C	17.5
+L	CCPC\TESTS\RUN\C2.CPC	57	set/ C = /C((12))
+C	set/	2	set/ C = (12))
+V	2	C	(12))
+L	CCPC\TESTS\RUN\C2.CPC	58	set/ C = /C(7 / -1)
+C	set/	2	set/ C = 8
+V	2	C	8
+L	CCPC\TESTS\RUN\C2.CPC	59	set/ C = /C(-1 / 7)
+C	set/	2	set/ C = -0.1428571428571428
+V	2	C	-0.1428571428571428
+L	CCPC\TESTS\RUN\C2.CPC	60	set/ C = /C(3-(-1)*(-4))
+C	set/	2	set/ C = 3-(-1)*(-4))
+V	2	C	3-(-1)*(-4))
+L	CCPC\TESTS\RUN\C2.CPC	61	set/ C = /C((1000000)/(7)--4 + 0*-1)
+C	set/	2	set/ C = (1000000)/(7)--4+0*-1)
+V	2	C	(1000000)/(7)--4+0*-1)
+L	CCPC\TESTS\RUN\C2.CPC	62	set/ C = /C(7 - 10 - 7*7 * 12)
+C	set/	2	set/ C = 591
+V	2	C	591
+L	CCPC\TESTS\RUN\C2.CPC	63	set/ C = /C((100))
+C	set/	2	set/ C = (100))
+V	2	C	(100))
+L	CCPC\TESTS\RUN\C2.CPC	64	set/ C = /C(7-12)
+C	set/	2	set/ C = -5
+V	2	C	-5
+L	CCPC\TESTS\RUN\C2.CPC	65	set/ C = /C((100 + 2.5-100))
+C	set/	2	set/ C = 102.5
+V	2	C	102.5
+L	CCPC\TESTS\RUN\C2.CPC	66	set/ C = /C(10+(1))
+C	set/	2	set/ C = 10+(1))
+V	2	C	10+(1))
+L	CCPC\TESTS\RUN\C2.CPC	67	set/ C = /C(12 - 7)
+C	set/	2	set/ C = 5
+V	2	C	5
+L	CCPC\TESTS\RUN\C2.CPC	68	set/ C = /C(-1-0.1 * (2.5)--1)
+C	set/	2	set/ C = -1-0.1*(2.5)--1)
+V	2	C	-1-0.1*(2.5)--1)
+L	CCPC\TESTS\RUN\C2.CPC	69	set/ C = /C(-1*-4)
+C	set/	2	set/ C = 4
+V	2	C	4
+L	CCPC\TESTS\RUN\C2.CPC	70	set/ C = /C(-4 / 10)
+C	set/	2	set/ C = -0.4
+V	2	C	-0.4
+L	CCPC\TESTS\RUN\C2.CPC	71	set/ C = /C(((7)))
+C	set/	2	set/ C = ((7)))
+V	2	C	((7)))
+L	CCPC\TESTS\RUN\C2.CPC	72	set/ C = /C((2)+1 / -1/3*0 * 2)
+C	set/	2	set/ C = (2)+1/-1/3*0*2)
+V	2	C	(2)+1/-1/3*0*2)
+L	CCPC\TESTS\RUN\C2.CPC	73	set/ C = /C((7-2+1000000))
+C	set/	2	set/ C = -999995-999995
+V	2	C	-999995-999995
+L	CCPC\TESTS\RUN\C2.CPC	74	set/ C = /C(1000000 / (12) * 1000000/2.5)
+C	set/	2	set/ C = 1000000/(12)*1000000/2.5)
+V	2	C	1000000/(12)*1000000/2.5)
+L	CCPC\TESTS\RUN\C2.CPC	75	set/ C = /C(12*7)
+C	set/	2	set/ C = 84
+V	2	C	84
+L	CCPC\TESTS\RUN\C2.CPC	76	set/ C = /C(1 / 2.5 - 7+1000000 * -1)
+C	set/	2	set/ C = -999999.6
+V	2	C	-999999.6
+L	CCPC\TESTS\RUN\C2.CPC	77	set/ C = /C((1000000 / -1) + 1000000*-4 + -4-1000000)
+C	set/	2	set/ C = -10-10-4000004-4-1000000
+V	2	C	-10-10-4000004-4-1000000
+L	CCPC\TESTS\RUN\C2.CPC	78	set/ C = /C(7/100)
+C	set/	2	set/ C = 0.07000000000000001
+V	2	C	0.07000000000000001
+L	CCPC\TESTS\RUN\C2.CPC	79	set/ C = /C(((-1)+1000000))
+C	set/	2	set/ C = ((-1)+1000000))
+V	2	C	((-1)+1000000))
+L	CCPC\TESTS\RUN\C2.CPC	80	set/ C = /C(2/1000000 - 0 + 100+0 + 12/0)
+C	set/	2	set/ C = Inf
+V	2	C	Inf
+L	CCPC\TESTS\RUN\C2.CPC	81	set/ C = /C(2 + 100 * -4+3 * 3)
+C	set/	2	set/ C = 789
+V	2	C	789
+L	CCPC\TESTS\RUN\C2.CPC	82	set/ C = /C(12/0+3-(10) - -1 * 1000000)
+C	set/	2	set/ C = 12/0+3-(10)--1*1000000)
+V	2	C	12/0+3-(10)--1*1000000)
+L	CCPC\TESTS\RUN\C2.CPC	83	set/ C = /C(0.1 - 10 - -1)
+C	set/	2	set/ C = 0+7.9
+V	2	C	0+7.9
+L	CCPC\TESTS\RUN\C2.CPC	84	set/ C = /C(2.5+(1)+2 * 1000000)
+C	set/	2	set/ C = 2.5+(1)+2*1000000)
+V	2	C	2.5+(1)+2*1000000)
+L	CCPC\TESTS\RUN\C2.CPC	85	set/ C = /C((0.1))
+C	set/	2	set/ C = (0.1))
+V	2	C	(0.1))
+L	CCPC\TESTS\RUN\C2.CPC	86	set/ C = /C(12 / 10)
+C	set/	2	set/ C = 1.2
+V	2	C	1.2
+L	CCPC\TESTS\RUN\C2.CPC	87	set/ C = /C((0.1 + 7) + 2.5 * -4 * -1)
+C	set/	2	set/ C = 7.100000000000001
+V	2	C	7.100000000000001
+L	CCPC\TESTS\RUN\C2.CPC	88	set/ C = /C(-1*0 - 3 + 100)
+C	set/	2	set/ C = 0
+V	2	C	0
+L	CCPC\TESTS\RUN\C2.CPC	89	set/ C = /C(-4 + 12)
+C	set/	2	set/ C = 8
+V	2	C	8
+L	CCPC\TESTS\RUN\C2.CPC	90	set/ C = /C((3) - 10 / 2 + -1 * (-4))
+C	set/	2	set/ C = (3)-10/2+-1*(-4))
+V	2	C	(3)-10/2+-1*(-4))
+L	CCPC\TESTS\RUN\C2.CPC	91	set/ C = /C(-1 + 12)
+C	set/	2	set/ C = 0+-1111
+V	2	C	0+-1111
+L	CCPC\TESTS\RUN\C2.CPC	92	set/ C = /C(0.1 * 10*-1-1000000 - 100)
+C	set/	2	set/ C = 0+999901
+V	2	C	0+999901
+L	CCPC\TESTS\RUN\C2.CPC	93	set/ C = /C(3*((10)))
+C	set/	2	set/ C = 3*((10)))
+V	2	C	3*((10)))
+L	CCPC\TESTS\RUN\C2.CPC	94	set/ C = /C(1/(0.1) + 3*1000000/(1))
+C	set/	2	set/ C = 1/(0.1)+3*1000000/(1))
+V	2	C	1/(0.1)+3*1000000/(1))
+L	CCPC\TESTS\RUN\C2.CPC	95	set/ C = /C(3 * 10-2.5 + 7 + -4)
+C	set/	2	set/ C = 20.5
+V	2	C	20.5
+L	CCPC\TESTS\RUN\C2.CPC	96	set/ C = /C((1-12))
+C	set/	2	set/ C = -11
+V	2	C	-11
+L	CCPC\TESTS\RUN\C2.CPC	97	set/ C = /C(10+(1)+(100))
+C	set/	2	set/ C = 10+(1)+(100))
+V	2	C	10+(1)+(100))
+L	CCPC\TESTS\RUN\C2.CPC	98	set/ C = /C((2.5)/1000000+3)
+C	set/	2	set/ C = (2.5)/1000000+3)
+V	2	C	(2.5)/1000000+3)
+L	CCPC\TESTS\RUN\C2.CPC	99	set/ C = /C(-4+10-0.1*-4)
+C	set/	2	set/ C = 0+6.4-0.4)
+V	2	C	0+6.4-0.4)
+L	CCPC\TESTS\RUN\C2.CPC	100	set/ C = /C(0.1/3 + 2.5+7)
+C	set/	2	set/ C = 9.533333333333333
+V	2	C	9.533333333333333
+L	CCPC\TESTS\RUN\C2.CPC	101	set/ C = /C(1000000 + 1+7 * -4)
+C	set/	2	set/ C = 999945
+V	2	C	999945
+L	CCPC\TESTS\RUN\C2.CPC	102	set/ C = /C(12*(12) + -1)
+C	set/	2	set/ C = 12*(12)+-1)
+V	2	C	12*(12)+-1)
+L	CCPC\TESTS\RUN\C2.CPC	103	set/ C = /C((2)*100)
+C	set/	2	set/ C = (2)*100)
+V	2	C	(2)*100)
+L	CCPC\TESTS\RUN\C2.CPC	104	set/ C = /C((2 + 7) - 1)
+C	set/	2	set/ C = 8
+V	2	C	8
+L	CCPC\TESTS\RUN\C2.CPC	105	set/ C = /C(10 * 0*2/1+1000000)
+C	set/	2	set/ C = 1000000
+V	2	C	1000000
+L	CCPC\TESTS\RUN\C2.CPC	106	set/ C = /C((7/0)-3)
+C	set/	2	set/ C = Inf
+V	2	C	Inf
+L	CCPC\TESTS\RUN\C2.CPC	107	set/ C = /C(0.1 / (100)*-4)
+C	set/	2	set/ C = 0.1/(100)*-4)
+V	2	C	0.1/(100)*-4)
+L	CCPC\TESTS\RUN\C2.CPC	108	set/ C = /C(100*100 * 7/0.1)
+C	set/	2	set/ C = 700000
+V	2	C	700000
+L	CCPC\TESTS\RUN\C2.CPC	109	set/ C = /C(1/7+1 * 7)
+C	set/	2	set/ C = 7.142857142857142
+V	2	C	7.142857142857142
+L	CCPC\TESTS\RUN\C2.CPC	110	set/ C = /C(2.5 * 3)
+C	set/	2	set/ C = 7.5
+V	2	C	7.5
+R	&RETOUR		
+L	CCPC\TESTS\RUN\A5.CPC	3	txt/ FIN
+C	txt/	2	txt/ FIN
+R	&RETOUR		
+L	KRNL\KRNL.CPC	101	CCP/ /TRACE = 0
+C	ccp/	2	CCP/ /TRACE = 0
+#	CCPC-TRACE fin	2026-12-22 20:23:27	

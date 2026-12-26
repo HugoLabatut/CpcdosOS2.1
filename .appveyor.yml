@@ -2,13 +2,41 @@ version: '2.1.{build}'
 
 image: Visual Studio 2017
 
+environment:
+  DJGPP_RT_TAG: v10.2.0.4
+  DJGPP_ROOT: C:/DJGPP_RT-10.2.0.4
+
+# Chaine DJGPP + FreeBASIC conservee entre les builds
+cache:
+  - C:\DJGPP_RT-10.2.0.4 -> .appveyor.yml
+
 install:
-  - ps: "wget https://github.com/VLiance/Cwc/archive/debug.zip -OutFile ./cwc.zip"
-  - "7z x cwc.zip -oC:\\CWC -y"
+  # Chaine DJGPP_RT (celle de CWC) : depot VLianceTool/DJGPP_RT, binaires en archives *.7z.-ex
+  - ps: |
+      if (-not (Test-Path "C:\DJGPP_RT-10.2.0.4\FreeBASIC\fbc.exe")) {
+        Invoke-WebRequest "https://github.com/VLianceTool/DJGPP_RT/archive/refs/tags/$env:DJGPP_RT_TAG.zip" -OutFile C:\djgpp_rt.zip
+        7z x C:\djgpp_rt.zip -oC:\ -y | Out-Null
+        foreach ($a in "bin", "FreeBASIC", "i586-pc-msdosdjgpp", "libexec") {
+          7z x "C:\DJGPP_RT-10.2.0.4\$a.7z.-ex" -t7z -oC:\DJGPP_RT-10.2.0.4 -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Extraction de $a.7z.-ex impossible" }
+        }
+        Remove-Item C:\DJGPP_RT-10.2.0.4\*.7z.-ex, C:\djgpp_rt.zip
+      }
+      if (-not (Test-Path "C:\DJGPP_RT-10.2.0.4\bin\i586-pc-msdosdjgpp-g++.exe")) { throw "Chaine DJGPP incomplete" }
 
 build: false
 
 build_script:
-  - ps: "C:\\CWC\\Cwc-debug\\cwc-console.exe .\\OS2.1\\_Make_CpcDos_.cwMake"
-  - ps: "if (-not (Test-Path .\\bin\\CPCLDR.EXE)) { throw 'CPCLDR.EXE was not built' }"
+  # GNU Make de MSYS2 (installe via pacman s'il manque sur l'image), lance depuis le dossier du projet
+  - ps: |
+      $env:PATH = "C:\msys64\usr\bin;$env:PATH"
+      if (-not (Get-Command make -ErrorAction SilentlyContinue)) { pacman -S --noconfirm --needed make }
+      make config
+      if ($LASTEXITCODE -ne 0) { throw 'make config a echoue' }
+      make -j2
+      if ($LASTEXITCODE -ne 0) { throw 'make a echoue' }
+      if (-not (Test-Path .\out\CPCLDR.EXE)) { throw 'CPCLDR.EXE was not built' }
 
+artifacts:
+  - path: out\CPCLDR.EXE
+    name: CPCLDR

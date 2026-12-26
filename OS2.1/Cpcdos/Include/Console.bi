@@ -25,11 +25,21 @@ Type _CONSOLE_Cpcdos_OSx__
 	
 		Buffer_commande			as String = ""
 		Modifie					as boolean = false
-		Echap_annule_cmd		as boolean = false
 		Entrer_exec_cmd			as boolean = false
-		Backspace_suppr			as boolean = false
 		Navig_historique		as boolean = false
 		Tab_commandes			as boolean = false
+		
+		Touche_Attente			as String = ""		' Touche deja lue, pas encore traitee
+		
+		' Curseur de saisie
+		Curseur_Pos				as integer = 0		' Position dans Buffer_commande (0 : avant le premier caractere)
+		Curseur_Affiche			as boolean = false	' Dessine en ce moment sur l'ecran
+		Curseur_Temps			as double = 0		' Dernier changement d'etat (clignotement)
+		Curseur_X				as integer			' Emplacement du dessin, en pixels
+		Curseur_Y				as integer
+		Curseur_Largeur			as integer
+		Saisie_Debut			as integer = 0		' Premier caractere visible d'une ligne trop longue
+		Saisie_Taille			as integer = 0		' Nombre de caracteres affiches
 		
 		type_affichage			as integer = 0 ' 0 par defaut->Console. 1 demarrage graphique
 		affichage_ini			as integer = 0 ' Si l'initialisation a deja ete lance 1. ou pas 0.
@@ -62,6 +72,14 @@ Type _CONSOLE_Cpcdos_OSx__
 		Declare Sub Entre_ligne			(Touche as string, RetourCCP as String)
 		
 		Declare sub Haut_Console		()
+		
+		Declare Function Lire_Touche	() as String
+		Declare Function Mode_Texte		() as boolean
+		Declare Sub Afficher_Saisie		(Invite as String, Colonne as integer)
+		Declare Sub Inverser_Curseur	()
+		Declare Sub Montrer_Curseur		()
+		Declare Sub Cacher_Curseur		()
+		Declare Sub Clignoter_Curseur	()
 		
 		
 		Declare Constructor()

@@ -1,0 +1,10 @@
+ccp/ /set.level = 3
+set/ V7_A = a3
+set/ V7_B = b3
+ccp/ /set.level = 2
+set/ V7_C = c2
+set/ /s V7_A
+txt/ V7 A=[%V7_A%]
+txt/ V7 C=[%V7_C%]
+set/ /s V7_C
+txt/ V7 C=[%V7_C%]

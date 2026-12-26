@@ -1,0 +1,20 @@
+   1 cmd TXT 'F1 avec crlf'
+   2 cmd TXT 'F1 tab puis espaces'
+   3 cmd TXT 'F1 tabulation apres commande'
+   4 set 'F_T' = 'ok'
+   5 cmd TXT 'F1 isole\x0atxt/ F1 suite LF'
+   6 cmd CLS 'LS/ F1 deux mots'
+   7 set 'F_P' = '50%'
+   8 cmd TXT 'F1 [' . $F_P . ']'
+   9 unknown '"a > b" == "a > b" then: txt/ F1 PRIORITE-EGAL'
+  10 if 'abc' ~= 'b'
+  10   cmd TXT 'F1 CONTIENT'
+  11 if '1' == '2'
+  11   cmd TXT 'F1 NON '
+     else
+  11   cmd TXT 'F1 SINON-LIGNE'
+  12 cmd TXT 'F1 fin ABCD'
+---
+5: attention: CR ou LF isole : les lignes sont lues comme une seule
+12: attention: fin de fichier sans CRLF : l'interpreteur perd les 2 derniers caracteres
+9: erreur: IF/ sans guillemets a gauche : sans effet (AVT_017)

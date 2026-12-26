@@ -37,8 +37,8 @@ public function Mon_Thread1 cdecl Alias "Mon_Thread1"(byref thread_struct as _ST
 		' Verifier l'etat du thread declare dans CPinti Core
 		Etat_Thread = cpinti.gestionnaire_tache.cpinti_etat_thread(1, thread_struct.PROC_ID, thread_struct.THREAD_ID)
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET Then EN_VIE = FALSE 	' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then Sleep 5 : Continue While		' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then Sleep 5 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then doevents(10000) : Continue While		' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		SCOPE
 		' ********* DEBUT CODE DU THREAD EN COURS D'EXECUTION *********
@@ -85,8 +85,8 @@ public function Mon_Thread2 cdecl Alias "Mon_Thread2"(byref thread_struct as _ST
 		' Verifier l'etat du thread declare dans CPinti Core
 		Etat_Thread = cpinti.gestionnaire_tache.cpinti_etat_thread(1, thread_struct.PROC_ID, thread_struct.THREAD_ID)
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET Then EN_VIE = FALSE 	' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then Sleep 5 : Continue While		' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then Sleep 5 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then doevents(10000) : Continue While		' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		SCOPE
 		' ********* DEBUT CODE DU THREAD EN COURS D'EXECUTION *********
@@ -133,8 +133,8 @@ public function Mon_Thread3 cdecl Alias "Mon_Thread3"(byref thread_struct as _ST
 		' Verifier l'etat du thread declare dans CPinti Core
 		Etat_Thread = cpinti.gestionnaire_tache.cpinti_etat_thread(1, thread_struct.PROC_ID, thread_struct.THREAD_ID)
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET Then EN_VIE = FALSE 	' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then Sleep 5 : Continue While		' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then Sleep 5 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then doevents(10000) : Continue While		' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		SCOPE
 		' ********* DEBUT CODE DU THREAD EN COURS D'EXECUTION *********
@@ -391,11 +391,11 @@ public function __CPCDOS_INIT_1 cdecl Alias "__CPCDOS_INIT_1"(a as integer) as i
 		
 		' Mettre a jour les informations de CPU
 		Maj_CPUINFO()
-		Sleep 1000 ' Laisser l'utilisateur visualiser
+		pause_demarrage(1000) ' Laisser l'utilisateur visualiser
 		
 		' Mettre a jours les informations BIOS APM
 		Maj_APM_info()
-		Sleep 1000 ' Laisser l'utilisateur visualiser
+		pause_demarrage(1000) ' Laisser l'utilisateur visualiser
 	
 		IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
 			DEBUG("* Le systeme s'est initialise correctement. ID_KERNEL:" & CPCDOS_INSTANCE.get_id_kernel() & " [0x" & HEX(CPCDOS_INSTANCE.get_id_kernel(), 4) & "] - BUILD:" & _VERSION_BUILD, CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_Validation, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")	
@@ -415,10 +415,7 @@ public function __CPCDOS_INIT_1 cdecl Alias "__CPCDOS_INIT_1"(a as integer) as i
 		else
 			DEBUG("[__CPCDOS_INIT_1] CPU testing ... ", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_Validation, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
 		end if
-		cpinti.gestionnaire_tache.eval_cycle_cpu()
-		
-		DEBUG("[OK] ", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ACTION, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.NoCRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
-		DEBUG(" --> " & cpinti.gestionnaire_tache.get_cycle_MAX_cpu() & " cycles", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
+		DEBUG("[OK] ", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ACTION, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
 		
 
 		IF CPCDOS_INSTANCE.Utilisateur_Langage = 0 Then
@@ -507,7 +504,7 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 
 			
 			' Creer un nouveau processus
-			DEBUG(" * Creation du processus systeme '" & CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_PROCESSUS_NOM & "'...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")  : doevents(100000)
+			DEBUG(" * Creation du processus systeme '" & CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_PROCESSUS_NOM & "'...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")  : pause_multitache(100000)
 			
 			' Remplir la structure
 			INSTANCE_STRUCT_PROCES.Nom 				= CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_PROCESSUS_NOM		' Nom du processus
@@ -562,7 +559,7 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 			doevents(10000)
 			
 			' Creer un nouveau thread
-			DEBUG(" * Creation du thread systeme '" & CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_THREAD_NOM & "'...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")  : doevents(100000)
+			DEBUG(" * Creation du thread systeme '" & CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_THREAD_NOM & "'...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")  : pause_multitache(100000)
 			
 			' Remplir la structure
 			INSTANCE_STRUCT_THREAD.Nom 		= CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_THREAD_NOM	' Nom du thread
@@ -589,7 +586,7 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 
 			
 			' Generer un cle d'authentification unique du thread et de son processus
-			DEBUG(" * Generation d'une cle numerique d'authentification du systeme ...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")   : doevents(100000)
+			DEBUG(" * Generation d'une cle numerique d'authentification du systeme ...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_SURBRILLE, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_CPCDOS, "")   : pause_multitache(100000)
 			CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_CLE = CPCDOS_INSTANCE.Generer_cle(CPCDOS_INSTANCE.get_id_kernel(), _
 																						CPCDOS_INSTANCE.get_id_OS(), _
 																						CPCDOS_INSTANCE.get_id_Utilisateur(), _
@@ -741,7 +738,7 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 				DEBUG("[CPCDOS] Loader executing from CCP SHELL...", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_ACTION, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.AvecDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "")
 			End if
 			
-			doevents(2500000) ' On attend 2,5 secondes avant de continuer ;)
+			pause_multitache(2500000) ' On attend 2,5 secondes avant de continuer ;)
 			
 			' Mettre a jour la liste des OS pour recuperer le boot screen
 			CPCDOS_INSTANCE.update_OS_LISTE()
@@ -749,7 +746,7 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 			' Initialiser le module de l'ecran de chargement anime depuis le processus systeme
 			CPCDOS_INSTANCE.Initialiser_BootScreen(TRUE, "OS\" & CPCDOS_INSTANCE._LISTE__OS_BOOTSCREEN & "\boot", CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_PROCESSUS)
 		
-			doevents(100000) ' On attend 1 seconde
+			pause_multitache(100000) ' On attend 100 ms
 		
 			
 			CPCDOS_INSTANCE.SHELLCCP_INSTANCE.CpcdosCP_SHELL("EXE/ KRNL\KRNL.CPC", CPCDOS_INSTANCE.SYSTEME_INSTANCE._MAIN_CLE, 5, 0, "")
@@ -830,12 +827,12 @@ public function __CPCDOS_INIT_2 cdecl Alias "__CPCDOS_INIT_2"(a as integer) as i
 		' Ici on considere que le kernel a demarre, on peut donc afficher les lignes correctement
 		CPCDOS_INSTANCE.PAS_DE_LIGNES_BOOT = false
 		
+		' Afficher l'invite de la console
+		CPCDOS_INSTANCE.CONSOLE_INSTANCE.Modifie = TRUE
 		
 		' Verifier s'il y a 1 ou plus de processus en cours, sinon on stoppe le systeme
 		while(cpinti.gestionnaire_tache.cpinti_get_nombre_processus() > 0)
-			doevents(10)
-			
-			cpinti.gestionnaire_tache.IamInLive()
+			doevents(100000) ' 100 ms
 		wend
 		
 		DEBUG("", CPCDOS_INSTANCE.DEBUG_INSTANCE.Ecran, CPCDOS_INSTANCE.DEBUG_INSTANCE.NonLog, CPCDOS_INSTANCE.DEBUG_INSTANCE.Couleur_AVERTISSEMENT, 0, CPCDOS_INSTANCE.DEBUG_INSTANCE.CRLF, CPCDOS_INSTANCE.DEBUG_INSTANCE.SansDate, CPCDOS_INSTANCE.DEBUG_INSTANCE.SIGN_AFF, "") ' Mes 10 ans
@@ -891,10 +888,7 @@ Public function Thread_Updater cdecl Alias "Thread_Updater"(byval arguments as a
 		' ********* D E B U T  *********
 		while(EN_VIE)
 
-			doevents(10)
-			
-			' Mettre a jour le cycle CPU
-			cpinti.gestionnaire_tache.IamInLive()
+			doevents(50000) ' 50 ms
 
 			IF Switch = FALSE Then
 				Switch = TRUE
@@ -951,29 +945,27 @@ public function Thread_SYSTEM cdecl Alias "Thread_SYSTEM"(byval thread_struct as
 	Dim Etat_Thread 		as uinteger
 	Dim EN_VIE 				as Boolean = TRUE
 	
-	Dim TEMPS_ACTUEL_MIL 	as integer = 1
+	Dim TEMPS_ACTUEL 		as double
 	Dim TEMPS_ACTUEL_SEC 	as integer = CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_Secondes()
 	DIM TEMPS_PRECEDENT_SEC	as Integer = TEMPS_ACTUEL_SEC
-	DIM TEMPS_PRECEDENT_MIL	as Integer = 1
+	Dim TEMPS_PRECEDENT 	as double = TIMER
 	
 
 	while(EN_VIE)
 		' Liberer le CPU
-		doevents(10)
+		doevents(50000) ' 50 ms
 		
 
 		' Verifier l'etat du thread declare dans CPinti Core
 		Etat_Thread = cpinti.gestionnaire_tache.cpinti_etat_thread(1, thread_struct.PROC_ID, thread_struct.THREAD_ID)
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET Then EN_VIE = FALSE 	' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then Sleep 5 : Continue While		' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then Sleep 5 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE Then doevents(10000) : Continue While		' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		SCOPE
 		' ********* DEBUT CODE DU THREAD EN COURS D'EXECUTION *********
 			
-			cpinti.gestionnaire_tache.IamInLive()
-			
-			TEMPS_ACTUEL_MIL += 90
+			TEMPS_ACTUEL = TIMER
 			TEMPS_ACTUEL_SEC = CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_Secondes()
 			
 			
@@ -984,8 +976,8 @@ public function Thread_SYSTEM cdecl Alias "Thread_SYSTEM"(byval thread_struct as
 			End if
 			
 			' 500 millisecondes
-			IF TEMPS_ACTUEL_MIL - TEMPS_PRECEDENT_MIL >= 500 Then
-				TEMPS_PRECEDENT_MIL = TEMPS_ACTUEL_MIL
+			IF ABS(TEMPS_ACTUEL - TEMPS_PRECEDENT) >= 0.5 Then
+				TEMPS_PRECEDENT = TEMPS_ACTUEL
 				if CPCDOS_INSTANCE.TIMING_500MS = TRUE Then 
 					CPCDOS_INSTANCE.TIMING_500MS = FALSE 
 				Else 
@@ -1043,7 +1035,7 @@ Sub intro()
 	Print "  - Console     : " 		&   _VERSION_CONSOLE                
 	Print "  - SCI & GUI   : " 		&   _VERSION_SCI     
 	
-	sleep 1000
+	pause_demarrage(1000)
 end sub
 
 sub cpc_CX_APM_MODE cdecl alias "cpc_CX_APM_MODE" (apm_mode as uinteger)

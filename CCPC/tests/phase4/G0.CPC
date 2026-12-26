@@ -1,0 +1,366 @@
+// G0 : tous les objets graphiques, sans bureau (phase 4)
+ccp/ /set.level = 3
+set/ CPC_GUI.WINDOW.RGB = 011,022,033
+set/ CPC_GUI.WINDOW.ALPHA = 210
+ccp/ /set.level = 2
+set/ N = 5
+
+window/ win_a
+	.title = "Titre win %N%"
+	.text = "Texte win : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	@#HANDLE_win create/
+end/ window
+txt/ win cree
+if/ "%HANDLE_win%" == "" then: txt/ win sans handle
+
+picturebox/ img_a
+	.title = "Titre img %N%"
+	.text = "Texte img : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_img create/
+end/ picturebox
+txt/ img cree
+if/ "%HANDLE_img%" == "" then: txt/ img sans handle
+
+button/ btn_a
+	.title = "Titre btn %N%"
+	.text = "Texte btn : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_btn create/
+end/ button
+txt/ btn cree
+if/ "%HANDLE_btn%" == "" then: txt/ btn sans handle
+
+textblock/ tbl_a
+	.title = "Titre tbl %N%"
+	.text = "Texte tbl : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_tbl create/
+end/ textblock
+txt/ tbl cree
+if/ "%HANDLE_tbl%" == "" then: txt/ tbl sans handle
+
+textbox/ tbx_a
+	.title = "Titre tbx %N%"
+	.text = "Texte tbx : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_tbx create/
+end/ textbox
+txt/ tbx cree
+if/ "%HANDLE_tbx%" == "" then: txt/ tbx sans handle
+
+progressbar/ bar_a
+	.title = "Titre bar %N%"
+	.text = "Texte bar : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_bar create/
+end/ progressbar
+txt/ bar cree
+if/ "%HANDLE_bar%" == "" then: txt/ bar sans handle
+
+checkbox/ chk_a
+	.title = "Titre chk %N%"
+	.text = "Texte chk : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_chk create/
+end/ checkbox
+txt/ chk cree
+if/ "%HANDLE_chk%" == "" then: txt/ chk sans handle
+
+explorer/ exp_a
+	.title = "Titre exp %N%"
+	.text = "Texte exp : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_exp create/
+end/ explorer
+txt/ exp cree
+if/ "%HANDLE_exp%" == "" then: txt/ exp sans handle
+
+listbox/ lst_a
+	.title = "Titre lst %N%"
+	.text = "Texte lst : %N%\%"
+	.px = "21"
+	.py = "%N%5"
+	.sx = "120"
+	.sy = "40"
+	.backcolor = "010,020,030"
+	.textcolor = "200,201,202"
+	.opacity = "190"
+	.value = "3"
+	.parameters = "TYPE:1 BORD:0 IMGAUTO:0 MULTILINES:1 CTX:1"
+	.event = "%_EXE_PATH_%=MouseClick,Click"
+	.handle = "%HANDLE_win%"
+	@#HANDLE_lst create/
+end/ listbox
+txt/ lst cree
+if/ "%HANDLE_lst%" == "" then: txt/ lst sans handle
+
+window/ /modif:win_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie win"
+	create/
+end/ window
+txt/ win %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+picturebox/ /modif:img_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie img"
+	create/
+end/ picturebox
+txt/ img %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+button/ /modif:btn_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie btn"
+	create/
+end/ button
+txt/ btn %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+textblock/ /modif:tbl_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie tbl"
+	create/
+end/ textblock
+txt/ tbl %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+textbox/ /modif:tbx_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie tbx"
+	create/
+end/ textbox
+txt/ tbx %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+progressbar/ /modif:bar_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie bar"
+	create/
+end/ progressbar
+txt/ bar %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+checkbox/ /modif:chk_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie chk"
+	create/
+end/ checkbox
+txt/ chk %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+explorer/ /modif:exp_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie exp"
+	create/
+end/ explorer
+txt/ exp %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+listbox/ /modif:lst_a
+	@#R_PX .px
+	@#R_PY .py
+	@#R_SX .sx
+	@#R_TXT .text
+	@#R_TIT .title
+	@#R_COL .backcolor
+	@#R_OPA .opacity
+	@#R_VAL .value
+	@#R_NOM .name
+	set/ R_PX = /C(%R_PX% + 1)
+	.px = "%R_PX%"
+	.text = "Modifie lst"
+	create/
+end/ listbox
+txt/ lst %R_PX% %R_PY% %R_SX% %R_TXT% %R_TIT% %R_COL% %R_OPA% %R_VAL% %R_NOM%
+
+// Objet absent, bloc sans create/, retours perdus dans un if/ en ligne
+window/ /modif:absente
+	@#R_HANDLE .handle
+end/ window
+txt/ absente handle %R_HANDLE%
+window/ win_b
+	.title = "sans create"
+end/ window
+if/ "1" == "1" then: window/ win_c
+.title = "sans guillemets fermant
+.px = 12
+create/
+
+// Dans une fonction, avec les niveaux
+set/ HANDLE_R = /F:boite(win_d, 40)
+txt/ handle %HANDLE_R%
+set/ HANDLE_R = /F:boite(win_e, 50)
+txt/ handle %HANDLE_R%
+exe/ & CCPC\TESTS\RUN\G0B.CPC
+txt/ handle %HANDLE_B%
+exe/ CCPC\TESTS\RUN\G0B.CPC /FN:hors(win_g)
+txt/ pas atteint
+
+function/ boite(nom, x)
+	ccp/ /set.level = 1
+	window/ %nom%
+		.title = "Boite %nom%"
+		if/ "%x%" > "45" then:
+			.px = "%x%"
+		else:
+			.px = "1"
+		end/ if
+		@#handle_l create/
+	end/ window
+	return/ %handle_l%
+end/ function

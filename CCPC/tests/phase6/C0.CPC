@@ -1,0 +1,43 @@
+// Commandes que les autres tests n'appellent pas, avec leur affichage et leurs erreurs
+set/ R = TEMP\P6
+@#AB folder/ %R%
+@#AC write/ %R%_A.TXT = ligne 1
+@#AD write/ %R%_A.TXT = ligne 2
+@#AE open/ %R%_A.TXT
+open/ %R%_A.TXT /ret:A5
+write/ %R%_B.TXT = a renommer
+@#AH rename/ %R%_B.TXT, %R%_C.TXT
+@#AI dir/ %R%*.* /b
+@#AJ delete/ %R%_C.TXT
+@#BB delete/ %R%_Z.TXT
+@#BD rename/ %R%_Z.TXT, %R%_Y.TXT
+@#BE decompress/ %R%_Z.ZIP, %R%
+@#BF open/ %R%_Z.TXT
+@#BG dir/ NEXISTE\*.*
+// Console
+@#CB colorf/
+@#CC colorb/
+colorf/ 7
+colorb/ 0
+@#CD loc/ /py
+@#CE loc/ /px
+loc/ 5, 10
+txt/ suite \#
+txt/ de la ligne
+@ txt/ fantome
+@#CF txt/ vers une variable
+@$TEMP\PD.TXT txt/ vers un fichier
+open/ TEMP\PD.TXT /ret:C6
+cls/
+// Systeme
+@#DB ccp/ /engine
+@#DC ccp/ /lang
+@#DD ccp/ /engine = AUTRE
+@#DE ccp/ /inconnu
+@#DF sys/ /os /list
+@#DG sys/ /debug
+@#DH sys/ /ver
+@#DI sys/ /inconnu
+@#DJ start/ NEXISTE
+@#EC cmd/ txt/ par cmd
+set/ FIN6 = 1

@@ -1,0 +1,30 @@
+declare/ v9.somme(a, b) : LEVEL(2)
+declare/ v9.vide() : LEVEL(3)
+declare/ v9.imbrique(x) : LEVEL(2)
+function/ v9.somme(a, b)
+	set/ LOC = /C(%a% + %b%)
+	return/ %LOC%
+end/ function
+function/ v9.vide()
+	txt/ V9 dans vide
+	set/ DEPUIS_VIDE = oui
+end/ function
+function/ v9.imbrique(x)
+	set/ R1 = /F:v9.somme(%x%, 1)
+	return/ <%R1%|%x%>
+	txt/ V9 JAMAIS
+end/ function
+set/ U = 4
+set/ RES = /F:v9.somme(%U%, 38)
+txt/ V9 RES=%RES% LOC=%LOC% a=%a%
+txt/ V9 avant /F:v9.imbrique(6) apres
+/F:v9.vide()
+txt/ V9 DV=%DEPUIS_VIDE%
+set/ VV = /F:v9.vide()
+txt/ V9 VV=[%VV%]
+set/ Z = /F:v9.somme(1)
+txt/ V9 Z=[%Z%]
+set/ Z = /F:v9.absente(1)
+txt/ V9 Z=[%Z%]
+txt/ /F:v9.somme(%PASLA%, 2)
+txt/ V9 FIN

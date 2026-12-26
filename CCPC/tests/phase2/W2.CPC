@@ -1,0 +1,41 @@
+ccp/ /set.level = 1
+set/ L1 = un
+ccp/ /set.level = 2
+set/ L1++
+set/ NEUF++
+set/ NEUF--
+set/ NEUF--
+ccp/ /set.level = 1
+txt/ W2 [%L1%] [%NEUF%]
+set/ F = 1.5
+set/ F++
+set/ G = -3
+set/ G++
+set/ H = abc
+set/ H++
+set/ BIG = 99999999999999999
+set/ BIG++
+txt/ W2 [%F%] [%G%] [%H%] [%BIG%]
+set/ E = 
+txt/ W2 [%E%]
+if/ "%E%" == "" then: txt/ W2 VIDE
+set/ N = \#NULL
+txt/ W2 [%N%]
+set/ A.B = pt
+set/ C(1) = par
+txt/ W2 [%A.B%] [%C(1)%]
+txt/ W2 calc /C(2*3) suite
+txt/ W2 calc /C(2*3
+set/ D = /C(4)
+set/ D2 = /C((4))
+set/ D3 = /C(-4)
+set/ D4 = /C(abc)
+set/ D5 = /C()
+set/ D6 = /C(1/0)
+set/ D7 = /C(2 3+1)
+txt/ W2 [%D%] [%D2%] [%D3%] [%D4%] [%D5%] [%D6%] [%D7%]
+@txt/ W2 fantome
+@ txt/ W2 fantome espace
+@#Y @#Z txt/ W2 double
+@:x txt/ W2 mauvais
+txt/ W2 NON

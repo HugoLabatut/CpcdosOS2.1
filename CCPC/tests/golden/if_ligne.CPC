@@ -1,0 +1,25 @@
+txt/ I0
+exe/ & CCPC\TESTS\RUN\I1.CPC
+txt/ I0 apres stop
+if/ "1" == "2" then: txt/ I0 x else: goto/ LAB
+txt/ I0 GOTO-ELSE-IGNORE
+:LAB:
+declare/ tst.r() : LEVEL(2)
+function/ tst.r()
+	if/ "1" == "1" then: return/ UN
+	return/ DEUX
+end/ function
+set/ I_R = /F:tst.r()
+set/ I_A = 0
+if/ "1" == "2" then: set/ I_A = /F:tst.r()
+txt/ I0 A=%I_A%
+set/ I_E = a=b=c
+set/ I_P = x++
+set/ I_S = "a > b"
+if/ "%I_E%" == "a=b=c" then: txt/ I0 EGAL-OK
+if/ "1" == "1" then:
+	txt/ I0 BLOC
+else:
+	txt/ I0 NON
+end/ if
+txt/ I0 FIN

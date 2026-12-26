@@ -1,0 +1,44 @@
+   2 create ->H
+   3 cmd SYS '/process /list' ->file sortie.txt
+   4 setrange 'T[1 A 5]' = '0'
+   5 set 'T[' . $I . ']' = 'v'
+   6 setopt '/s VIEUX'
+   7 unknown 'PATH/SRC' 'refuse'
+   8 set 'X' = 'a' . $B . 'c%%d 100 % \x5c%N%'
+   9 set 'Y' = 'brut %B% ' [no-var]
+  10 eval $CMD . ' texte'
+  11 cmd TXT 'avant ' . call f($A, 'b', '1')
+  12 call call lancer()
+  13 set 'Z' = calc($A . ' * (2 + 1))')
+  14 exe thread 'autre.cpc'
+  15 exe tail 'dernier.cpc ' [sameid]
+  16 goto L%N%
+  17 goto absent
+  18 declare f(a, b, c) : NIVEAU(4) level 4
+  19 function f(a, b, c)
+  20   block WINDOW 'w_' . $a
+  21     prop P_TITLE '= "t ' . $b . '"'
+  22     prop P_PX '= "' . $c . '"'
+  23     if $a !~= 'x > y' [guard]
+  24       prop P_PY '= "1"'
+         else
+  26       prop P_PY '= "2"'
+  28     prop P_HANDLE '' ->H
+  29     create
+  31   return $H
+  33 cmd TEXTBOX '/focus w'
+  34 block BUTTON 'b'
+  35   cmd END 'fonction'
+  36   unknown 'inconnu truc'
+  37   unknown '"a" == "a"'
+  38   unknown 'a == b then: txt/ x'
+---
+7: erreur: '/S' avant '=' : l'affectation est refusee (AVT_048/049)
+11: attention: texte perdu apres l'appel /F:
+35: erreur: END/ sans bloc correspondant
+36: attention: commande inconnue : inconnu
+37: erreur: IF/ sans then: : sans effet
+38: erreur: IF/ sans guillemets a gauche : sans effet (AVT_017)
+39: erreur: BOM UTF-8 : la ligne n'est pas executee (AVT_079)
+34: erreur: bloc non ferme en fin de fichier
+17: erreur: label introuvable : absent

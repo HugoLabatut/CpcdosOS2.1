@@ -1,0 +1,4 @@
+exe/ & CCPC\TESTS\RUN\X1.CPC
+exe/ & CCPC\TESTS\RUN\X2.CPC
+exe/ & CCPC\TESTS\RUN\VE.CPC
+txt/ FIN

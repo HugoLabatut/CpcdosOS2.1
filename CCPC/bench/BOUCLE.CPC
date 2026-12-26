@@ -1,0 +1,5 @@
+set/ I = 0
+:B:
+set/ I++
+if/ "%I%" < "200000" then: goto/ B
+txt/ %I%

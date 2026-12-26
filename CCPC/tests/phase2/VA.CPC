@@ -1,0 +1,44 @@
+set/ N = 0
+:B:
+set/ N++
+if/ "%N%" == "1" then:
+	txt/ VA un
+else:
+	txt/ VA pas-un %N%
+	if/ "%N%" < "4" then:
+		goto/ B
+	else:
+		txt/ VA stop %N%
+	end/ if
+end/ if
+if/ "1" == "2" then:
+	if/ "1" == "1" then:
+		txt/ VA NON
+	else:
+		txt/ VA NON
+	end/ if
+	txt/ VA NON
+else:
+	txt/ VA OUI
+end/ if
+if/ "abc" != "abd" then: txt/ VA DIFF
+if/ "2" >= "10" then: txt/ VA NON else: txt/ VA GE-NUM
+if/ "a" !> "b" then: txt/ VA PASSUP
+if/ "abc" !~= "z" then: txt/ VA PASCONT
+if/ "1.5" == "1.50" then: txt/ VA NON
+if/ "a"b" == "a"b" then: txt/ VA GUIL
+if/ "" == "0" then: txt/ VA VIDEZERO
+if/ "x" == "x" then: if/ "y" == "y" then: txt/ VA IMBRIQUE
+set/ OP = ==
+if/ "1" %OP% "1" then: txt/ VA OPDYN
+set/ CMDX = txt/
+%CMDX% VA CMDDYN
+set/ PIEGE = z" == "z
+if/ "%PIEGE%" == "z" then: txt/ VA PIEGE else: txt/ VA PASPIEGE
+goto/ FINI
+txt/ VA NON
+:FINI:
+@#CAP txt/ capture moi
+txt/ VA CAP=[%CAP%]
+goto/ INTROUVABLE
+txt/ VA NON

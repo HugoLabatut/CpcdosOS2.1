@@ -22,6 +22,7 @@
 ' 19-05-2017	: Readaptation du PNG et le picturebox
 
 
+#include once "pixels.bi"
 #include once "cpcdos.bi"
 
 #print
@@ -1235,6 +1236,7 @@ Function THREAD_Screen_Video Alias "THREAD_Screen_Video" (ByVal thread_struct as
 	Dim Etat_Thread as uinteger
 	Dim EN_VIE as boolean = true
 	Dim Temps_Dernier_Flip as double = 0
+	Dim Temps_Restant as double
 	Function = CPCDOS_INSTANCE.__THREAD_DEFAUT
 	
 	while(EN_VIE)
@@ -1242,8 +1244,8 @@ Function THREAD_Screen_Video Alias "THREAD_Screen_Video" (ByVal thread_struct as
 
 		if Etat_Thread = CPCDOS_INSTANCE.__ARRETE 		Then EN_VIE = FALSE : Exit While ' Arreter le thread
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET 	Then EN_VIE = FALSE : Exit While ' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		
 		SCOPE
@@ -1251,7 +1253,7 @@ Function THREAD_Screen_Video Alias "THREAD_Screen_Video" (ByVal thread_struct as
 			' 60 FPS = 1/60 = 0.016 sec 
 			' 30 FPS = 1/30 = 0.033 secondes
 			' Limiter le rendu a ~60 FPS pour liberer le CPU
-			if (TIMER - Temps_Dernier_Flip) >= 0.033 Then
+			if ABS(TIMER - Temps_Dernier_Flip) >= 0.033 Then ' ABS : l'heure peut reculer
 				if NOT CPCDOS_INSTANCE.SCI_INSTANCE.INST_INIT_GUI.DEPLACEMENT > 0 OR NOT CPCDOS_INSTANCE.SCI_INSTANCE.INST_INIT_GUI.REDIMENTIONNEMENT > 0 Then
 					Presente = CPCDOS_INSTANCE.SYSTEME_INSTANCE.cpc_GetMouse(Pos_X, Pos_Y)	
 					CPCDOS_INSTANCE.SCI_INSTANCE.Blitter_Video(Pos_X, Pos_Y, Presente)
@@ -1264,7 +1266,10 @@ Function THREAD_Screen_Video Alias "THREAD_Screen_Video" (ByVal thread_struct as
 		END SCOPE
 		end if
 		
-		doevents(0)
+		' Dormir jusqu'a la prochaine image
+		Temps_Restant = 0.033 - ABS(TIMER - Temps_Dernier_Flip)
+		if Temps_Restant < 0.001 Then Temps_Restant = 0.001
+		doevents(int(Temps_Restant * 1000000))
 	wend
 	
 
@@ -1293,39 +1298,42 @@ Sub _SCI_Cpcdos_OSx__.Blitter_Video(byval Pos_X as integer, Pos_Y as integer, So
 	
 	ENTRER_SectionCritique()
 	IF CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Exec = TRUE AND CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Mode = TRUE then 
-		' Afficher copier la page video WORK a la page principal pour l'ecran
-		Flip (CPCDOS_INSTANCE._PAGE_VIDEO_WORK, CPCDOS_INSTANCE._PAGE_VIDEO_MAIN)
-		
-		ScreenLock
+		' Choisir les curseurs a afficher
+		Dim as integer ID_1 = 0, ID_2 = 0, X_1 = 0, Y_1 = 0, X_2 = 0, Y_2 = 0
+		Dim as any ptr Image_1 = 0, Image_2 = 0
 
-		Dim display_resize_only as boolean = false
+		if SourisPresente = 0 Then
+			if CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_ID) <> 0 AND CPCDOS_INSTANCE.SCI_INSTANCE.INST_INIT_GUI.GUI__FENETRE(Fenetre_FOCUS(0)).PROP_TYPE.Sizeable_ANGL_display = true Then
+				' ** CURSEUR de resize en bas a droite de la fenetre **
+				ID_1 = CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_ID
+				X_1 = (Pos_X+6) - CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_Siz_X
+				Y_1 = (Pos_Y+4) - CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_Siz_Y
+			Else
+				' *** CURSEUR CUSTOM ***
+				IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.UseFB_Mouse = false Then
+					ID_1 = CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_ID
+					X_1 = Pos_X
+					Y_1 = Pos_Y
+				End if
 
-		' ** CURSEUR de resize en bas a droite de la fenetre **
-		if CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_ID) <> 0 Then
-			if CPCDOS_INSTANCE.SCI_INSTANCE.INST_INIT_GUI.GUI__FENETRE(Fenetre_FOCUS(0)).PROP_TYPE.Sizeable_ANGL_display = true Then
-				display_resize_only = true
-				if SourisPresente = 0 Then CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Dessiner_ecran(CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_ID, (Pos_X+6) - CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_Siz_X, (Pos_Y+4) - CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_Resize_Siz_Y, true)
-			End if
-		End if
-
-		if display_resize_only = false Then
-			' *** CURSEUR CUSTOM ***
-			IF CPCDOS_INSTANCE.SYSTEME_INSTANCE.UseFB_Mouse = false Then
-				if CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_ID) <> 0 Then
-					if SourisPresente = 0 Then CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Dessiner_ecran(CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_ID, Pos_X, Pos_Y, true)
+				' *** CURSEUR DE CHARGEMENT ***
+				if CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_AFFICHER_STACK > 0 Then
+					ID_2 = CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_ID
+					X_2 = Pos_X + CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_POS_X
+					Y_2 = Pos_Y + CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_POS_Y
 				End if
 			End if
 
-		
-			' *** CURSEUR DE CHARGEMENT ***
-			if CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_AFFICHER_STACK > 0 Then
-				if CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_ID) <> 0 Then
-					if SourisPresente = 0 Then CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Dessiner_ecran(CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_ID, Pos_X + CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_POS_X, Pos_Y + CPCDOS_INSTANCE.SYSTEME_INSTANCE.CURSEUR_LOAD_POS_Y, True)
-				End if
-			End if
+			if ID_1 > 0 Then Image_1 = cptr(any ptr, CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(ID_1))
+			if ID_2 > 0 Then Image_2 = cptr(any ptr, CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Recuperer_BITMAP_PTR(ID_2))
 		End if
-		
-		ScreenUnLock
+
+		' Copier de la page WORK a la page MAIN (l'ecran) ce qui a change
+		if cpc_ecran_debut(CPCDOS_INSTANCE._PAGE_VIDEO_WORK, CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, CPCDOS_INSTANCE.SCI_INSTANCE.IMGUI_mode, Image_1, X_1, Y_1, Image_2, X_2, Y_2) <> 0 Then
+			if Image_1 <> 0 Then CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Dessiner_ecran(CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, ID_1, X_1, Y_1, true)
+			if Image_2 <> 0 Then CPCDOS_INSTANCE.SYSTEME_INSTANCE.Memoire_MAP.Dessiner_ecran(CPCDOS_INSTANCE._PAGE_VIDEO_MAIN, ID_2, X_2, Y_2, true)
+			cpc_ecran_fin()
+		End if
 	End if
 	SORTIR_SectionCritique()
 	
@@ -1354,15 +1362,15 @@ Function THREAD__SCI Alias "THREAD__SCI" (ByVal thread_struct as _STRUCT_THREAD_
 
 		if Etat_Thread = CPCDOS_INSTANCE.__ARRETE 		Then EN_VIE = FALSE : Exit While ' Arreter le thread
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET 	Then EN_VIE = FALSE : Exit While ' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		
 		SCOPE
 			' ********* D E B U T  *********
 			
-			' On recommence ici
-			doevents(0)
+			' On recommence ici, 200 fois par seconde
+			doevents(5000)
 			
 			' Fermer le processus GUI (Ce qui va fermer automatiquement tous les threads associes)
 			IF CPCDOS_INSTANCE.SCI_INSTANCE.GUI_Mode = FALSE Then 
@@ -2306,8 +2314,8 @@ Function THREAD_RefreshGUI_Elements Alias "THREAD_RefreshGUI_Elements" (ByVal th
 
 		if Etat_Thread = CPCDOS_INSTANCE.__ARRETE 		Then EN_VIE = FALSE : Exit While ' Arreter le thread
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_ARRET 	Then EN_VIE = FALSE : Exit While ' Arreter le thread
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
-		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(0) : Sleep 1 : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_PAUSE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
+		if Etat_Thread = CPCDOS_INSTANCE.__EN_ATTENTE 	Then doevents(10000) : Continue While	' Mettre en pause/Sauter le code
 		if Etat_Thread = CPCDOS_INSTANCE.__EN_EXECUTION Then				' Executer le thread normalement
 		
 		Compteur += 1
@@ -2724,20 +2732,8 @@ Function _SCI_Cpcdos_OSx__.IMG_Changer_taille(byref Source as any ptr, byref Des
 	
 	ENTRER_SectionCritique()
 	
-	' Voir pour reecrire cette fonction en assembleur
-	Dim Calc_X				as single
-	Dim Calc_Y				as single
-	
-	Dim Boucle_X			as single
-	Dim Boucle_Y			as single
 	Dim Taille_X			as integer
 	Dim Taille_Y			as integer
-	Dim Action_X			as integer
-	Dim Action_Y			as integer
-	Dim Acc_X				as integer
-	Dim Acc_Y				as integer
-	Dim AccPSET_X			as integer
-	Dim AccPSET_Y			as integer
 	' Recuperer bpp
 	Dim bpp_Image_Source 	as integer = CPCDOS_INSTANCE.SYSTEME_INSTANCE.get_BitsParPixels(TRUE)
 
@@ -2759,109 +2755,7 @@ Function _SCI_Cpcdos_OSx__.IMG_Changer_taille(byref Source as any ptr, byref Des
 		Destination = ImageCreate(Nouveau_X, Nouveau_Y, RGBA(0, 0, 0, 0), bpp_Image_Source)
 	End if
 	
-	' Verifier si il faut agrandir l'image ou la retrecir
-	IF Nouveau_X < Taille_X Then
-		' ON retrecit en X
-		Action_X = 1
-		Calc_X = (Taille_X/(Taille_X-Nouveau_X))*10
-	ElseIF Nouveau_X > Taille_X THEN
-		' On agrandit en X
-		Action_X = 2
-		Calc_X = (Nouveau_X/(Nouveau_X-Taille_X))*10
-	Else
-		Action_X = 0
-		' Change pas
-	End if
-	IF Nouveau_Y < Taille_Y Then
-		' ON retrecit en Y
-		Action_Y = 1
-		Calc_Y = (Taille_Y/(Taille_Y-Nouveau_Y))*10
-	ElseIF Nouveau_Y > Taille_Y THEN
-		' On agrandit en Y
-		Action_Y = 2
-		Calc_Y = (Nouveau_Y/(Nouveau_Y-Taille_Y))*10
-	Else
-		' Change pas
-		Action_Y = 0
-	End if
-	
-	Calc_Y = ((Taille_Y/Nouveau_Y))
-	Calc_X = ((Taille_X/Nouveau_X))
-	
-	' P'tite correction!
-	if Calc_Y = 0 Then Calc_Y = 1
-	if Calc_X = 0 Then Calc_X = 1
-
-	
-	IF Action_X = 1 Then
-		IF Action_Y = 1 Then
-			' *** Reduction en X et Y ***
-			AccPSET_Y = 0
-			For Boucle_Y = 0 to Taille_Y step Calc_Y
-				AccPSET_X = 0
-				For Boucle_X = 1 to Taille_X step Calc_X
-					Put Destination, (AccPSET_X , AccPSET_Y), Source, (Boucle_X, Boucle_Y)-(Boucle_X+1, Boucle_Y+1), PSet
-					AccPSET_X = AccPSET_X + 1
-				Next Boucle_X
-				AccPSET_Y = AccPSET_Y + 1
-			Next Boucle_Y
-		ElseIF Action_Y = 2 Then 
-			' Reduction en X et Agrandissement en Y
-			For Boucle_Y = 0 to Nouveau_Y
-				AccPSET_X = 0
-				For Boucle_X = 0 to Taille_X step Calc_X
-					Put Destination, (AccPSET_X , Boucle_Y), Source, (Boucle_X, Boucle_Y / (Nouveau_Y/Taille_Y))-(Boucle_X+1, Boucle_Y / (Nouveau_Y/Taille_Y) + 1), PSet
-					AccPSET_X = AccPSET_X + 1
-				Next Boucle_X
-			Next Boucle_Y
-		ElseIF Action_Y = 0 Then
-			' Reduction en X, hauteur identique
-			AccPSET_X = 0
-			For Boucle_X = 1 to Taille_X step Calc_X
-				Put Destination, (AccPSET_X, 0), Source, (Boucle_X, 0)-(Boucle_X+1, Taille_Y-1), PSet
-				AccPSET_X = AccPSET_X + 1
-			Next Boucle_X
-		End if
-	ELSEIF Action_X = 2 Then
-		IF Action_Y = 2 Then
-			' Agrandissement en X et Y
-			For Boucle_Y = 0 to Nouveau_Y
-				For Boucle_X = 0 to Nouveau_X
-					Put Destination, (Boucle_X , Boucle_Y), Source, (Boucle_X / (Nouveau_X/Taille_X), Boucle_Y / (Nouveau_Y/Taille_Y))-(Boucle_X / (Nouveau_X/Taille_X) + 1, Boucle_Y / (Nouveau_Y/Taille_Y) + 1), PSet
-				Next Boucle_X
-			Next Boucle_Y
-		ELSEIF Action_Y = 1 Then
-			' Agrandissement en X et Reduction en Y
-			AccPSET_Y = 0
-
-			For Boucle_Y = 0 to Taille_Y Step Calc_Y
-				For Boucle_X = 0 to Nouveau_X
-					Put Destination, (Boucle_X , AccPSET_Y), Source, (Boucle_X / (Nouveau_X/Taille_X), Boucle_Y)-(Boucle_X / (Nouveau_X/Taille_X) + 1, Boucle_Y+1), PSet
-				Next Boucle_X
-				AccPSET_Y = AccPSET_Y + 1
-			Next Boucle_Y
-		ELSEIF Action_Y = 0 Then
-			' Agrandissement en X, hauteur identique
-			For Boucle_X = 0 to Nouveau_X
-				Put Destination, (Boucle_X, 0), Source, (Boucle_X / (Nouveau_X/Taille_X), 0)-(Boucle_X / (Nouveau_X/Taille_X) + 1, Taille_Y-1), PSet
-			Next Boucle_X
-		End IF
-	ELSEIF Action_X = 0 Then
-		' Largeur identique, transformation de la hauteur uniquement
-		IF Action_Y = 1 Then
-			' Meme largeur, reduction en Y
-			AccPSET_Y = 0
-			For Boucle_Y = 0 to Taille_Y step Calc_Y
-				Put Destination, (0, AccPSET_Y), Source, (0, Boucle_Y)-(Taille_X-1, Boucle_Y+1), PSet
-				AccPSET_Y = AccPSET_Y + 1
-			Next Boucle_Y
-		ELSEIF Action_Y = 2 Then
-			' Meme largeur, agrandissement en Y
-			For Boucle_Y = 0 to Nouveau_Y
-				Put Destination, (0, Boucle_Y), Source, (0, Boucle_Y / (Nouveau_Y/Taille_Y))-(Taille_X-1, Boucle_Y / (Nouveau_Y/Taille_Y) + 1), PSet
-			Next Boucle_Y
-		End IF
-	End if
+	px_image_retailler(Source, Destination, Nouveau_X, Nouveau_Y)
 	
 	Function = Destination
 

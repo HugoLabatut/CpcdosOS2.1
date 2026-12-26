@@ -12,6 +12,7 @@
 
 ' 17-02-2017	: Support PNG
 
+#include once "pixels.bi"
 #include once "cpcdos.bi"	' Declaration/Fonctions communs
 
 #print * bit converter
@@ -85,6 +86,7 @@ Function _SYSTEME_Cpcdos_OSx__.FastBlur(img As tImage, iRadius As Ubyte) As Any 
    iRadius = Iif(iRadius < 1, 1, iRadius)
 
    Dim Horizontale As Any Ptr = BlurPass(img, iRadius, img.width, img.height)
+   if Horizontale = 0 then return 0
    
    Dim As tImage img2
    Imageinfo(Horizontale, img2.Width, img2.height, , img2.pitch, img2.pixels)
@@ -98,90 +100,15 @@ End Function
 ' Thank to Romain Guy
 Function _SYSTEME_Cpcdos_OSx__.BlurPass(img As tImage, iRadius As Ubyte, iW as UShort, iH as UShort) As Any Ptr
 
-   dIM AS UShort iW1 = iW - 1, iH1 = iH - 1
-   
-   Dim As Ulong Ptr srcPixels = img.pixels
-   
+   ' Une passe : flou horizontal, image tournee d'un quart de tour
+
    Dim pImage_blurred As Any Ptr = Imagecreate(img.height, img.width, RGBA(0, 0, 0, 0), 32)
+   if pImage_blurred = 0 then return 0
    
    Dim As tImage img_b
    Imageinfo(pImage_blurred, img_b.Width, img_b.height, , img_b.pitch, img_b.pixels)
-   Dim As Ulong Ptr dstPixels = img_b.pixels
 
-   Dim As Long previousPixelIndex, sumAlpha, sumRed, sumGreen, sumBlue, i
-   Dim As Ulong pixel, windowSize = iRadius * 2 + 1, radiusPlusOne = iRadius + 1, _
-                srcIndex = 0, sumLookupTable(256 * windowSize), indexLookupTable(radiusPlusOne), _
-                dstIndex, x, y, nextPixelIndex, nextPixel, previousPixel
-               
-   Dim as Integer pitch_img = img.pitch Shr 2, pitch_b = img_b.pitch Shr 2
-
-   For i = 0 To Ubound(sumLookupTable) - 1
-      sumLookupTable(i) = i \ windowSize
-   Next
-   
-   If iRadius < iW Then
-      For i = 0 To Ubound(indexLookupTable) - 1
-         indexLookupTable(i) = i
-      Next
-   Else
-      For i = 0 To iW - 1
-         indexLookupTable(i) = i
-      Next
-      For i = iW To Ubound(indexLookupTable) - 1
-         indexLookupTable(i) = iW1
-      Next
-   Endif
-   
-   For y = 0 To iH1
-      sumAlpha = 0: sumRed = 0: sumGreen = 0: sumBlue = 0
-      dstIndex = y
-      
-      pixel = srcPixels[srcIndex]
-      sumAlpha += radiusPlusOne * ((pixel Shr 24) And &hFF)
-      sumRed   += radiusPlusOne * ((pixel Shr 16) And &hFF)
-      sumGreen += radiusPlusOne * ((pixel Shr  8) And &hFF)
-      sumBlue  += radiusPlusOne * ( pixel         And &hFF)
-      
-      For i = 1 To iRadius
-         pixel = srcPixels[srcIndex + indexLookupTable(i)]
-         sumAlpha += ((pixel Shr 24) And &hFF)         
-         sumRed   += ((pixel Shr 16) And &hFF)         
-         sumGreen += ((pixel Shr  8) And &hFF)         
-         sumBlue  += ( pixel         And &hFF)            
-      Next
-      
-      For x = 0 To iW1
-         dstPixels[dstIndex] = sumLookupTable(sumAlpha) Shl 24 Or _
-                               sumLookupTable(sumRed)   Shl 16 Or _
-                               sumLookupTable(sumGreen) Shl  8 Or _
-                               sumLookupTable(sumBlue)
-         
-         dstIndex += pitch_b
-         
-         nextPixelIndex = x + radiusPlusOne
-         If nextPixelIndex >= iW Then nextPixelIndex = iW1
-         
-         previousPixelIndex = x - iRadius
-         If previousPixelIndex < 0 Then previousPixelIndex = 0
-         
-         nextPixel =    srcPixels[srcIndex + nextPixelIndex]
-         previousPixel = srcPixels[srcIndex + previousPixelIndex]
-         
-         sumAlpha += (nextPixel      Shr 24) And &hFF
-         sumAlpha -= (previousPixel   Shr 24) And &hFF
-         
-         sumRed += (nextPixel         Shr 16) And &hFF
-         sumRed -= (previousPixel   Shr 16) And &hFF
-         
-         sumGreen += (nextPixel      Shr  8) And &hFF
-         sumGreen -= (previousPixel   Shr  8) And &hFF
-         
-         sumBlue += (nextPixel            ) And &hFF
-         sumBlue -= (previousPixel         ) And &hFF
-      Next
-   
-      srcIndex += pitch_img
-   Next
+   px_flou(img_b.pixels, img_b.pitch, img.pixels, img.pitch, iW, iH, iRadius)
    
    Return pImage_Blurred
 End Function
@@ -410,39 +337,8 @@ function _SYSTEME_Cpcdos_OSx__.charger_PNG(byval Fichier as String, byval Bits  
 			case PNG_COLOR_TYPE_RGB_ALPHA
 				select case(Bits)
 
-				case 32
-
-					for i as integer = 0 to rowbytes-1 step 4
-						dst[0] = src[i+2]
-						dst[1] = src[i+1]
-						dst[2] = src[i+0]
-						dst[3] = src[i+3]
-						
-						dst += 4
-					next
-
-					' Rewind pointer to begin
-					for i as integer = 0 to rowbytes-1 step 4
-						dst -= 4
-					next i
-
-					' Jump to next pointer line
-					dst += imgPNG->pitch
-
-				case 24
-					for i as integer = 0 to rowbytes-1 step 4
-						dst[0] = src[i+2]
-						dst[1] = src[i+1]
-						dst[2] = src[i+0]
-						dst[3] = src[i+3]
-	
-						dst += 4
-					next
-					
-					' rewind pointer to begin
-					for i as integer = 0 to rowbytes-1 step 4
-						dst -= 4
-					next i
+				case 24, 32
+					px_rvba(dst, src, rowbytes \ 4)
 
 					' Jump to next pointer line
 					dst += imgPNG->pitch
@@ -1694,26 +1590,8 @@ function resample_row_generic(ou as ubyte ptr, in_near as ubyte ptr, in_far as u
 	return ou
 end function
 
-#define float2fixed(x) (int((x) * 65536 + 0.5))
 sub _SYSTEME_Cpcdos_OSx__.YCbCr_to_RGB_row(ou as ubyte ptr, y as ubyte ptr, pcb as ubyte ptr, pcr as ubyte ptr, count as integer, psize as integer)
-	dim as integer i
-	for i=0 to count-1
-		dim as integer y_fixed = (y[i] shl 16) + 32768 ' rounding
-		dim as integer r,g,b
-		dim as integer cr = pcr[i] - 128
-		dim as integer cb = pcb[i] - 128
-		r = y_fixed + cr*float2fixed(1.40200f)
-		g = y_fixed - cr*float2fixed(0.71414f) - cb*float2fixed(0.34414f)
-		b = y_fixed                            + cb*float2fixed(1.77200f)
-		r shr= 16
-		g shr= 16
-		b shr= 16
-		ou[0]= iif(r<0,0,iif(r>255,255,r))
-		ou[1]= iif(g<0,0,iif(g>255,255,g))
-		ou[2]= iif(b<0,0,iif(b>255,255,b))
-		ou[3]= 255
-		ou+=psize
-	next
+	px_ycc(ou, y, pcb, pcr, count, psize)
 end sub
 
 
@@ -2007,18 +1885,26 @@ function _SYSTEME_Cpcdos_OSx__.ChargerJPG(byval Chemin as string, byref Hauteur 
 		
 		SORTIR_SectionCritique()
 		
+		Dim as integer Octets_Pixel, Pas_Ligne
+		Dim as ubyte ptr Ligne
+		ImageInfo(ImageDestination, , , Octets_Pixel, Pas_Ligne, Ligne)
+
 		for y as integer = 0 to Hauteur-1
-			for x as integer = 0 to Largeur-1
-				pset ImageDestination, (x,y), RGB(Tableau_RVB[0],Tableau_RVB[1],Tableau_RVB[2])
-				Tableau_RVB+=BitesParPixels
-				
-				PassageDoEvents += 1
-				if PassageDoEvents > (Hauteur*Largeur) / 4 Then
-					PassageDoEvents = 0
-					doevents(0)
-				end if
-			
-			next
+			if Octets_Pixel = 4 then
+				px_rvb(Ligne + y * Pas_Ligne, Tableau_RVB, Largeur, BitesParPixels)
+				Tableau_RVB += Largeur * BitesParPixels
+			else
+				for x as integer = 0 to Largeur-1
+					pset ImageDestination, (x,y), RGB(Tableau_RVB[0],Tableau_RVB[1],Tableau_RVB[2])
+					Tableau_RVB+=BitesParPixels
+				next
+			end if
+
+			PassageDoEvents += Largeur
+			if PassageDoEvents > (Hauteur*Largeur) / 4 Then
+				PassageDoEvents = 0
+				doevents(0)
+			end if
 		next
 		
 		ENTRER_SectionCritique()

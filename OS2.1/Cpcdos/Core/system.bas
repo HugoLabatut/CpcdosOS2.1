@@ -398,6 +398,7 @@ Function _SYSTEME_Cpcdos_OSx__.set_Resolution(ModeSCR as integer) as boolean
 
 		
 		' Changer la resolution
+		CPCDOS_INSTANCE.CONSOLE_INSTANCE.Curseur_Affiche = false
 		Screen ModeSCR
 		
 		' Blanc sur fond noir par defaut normalement ;)
@@ -477,7 +478,9 @@ Function _SYSTEME_Cpcdos_OSx__.set_Resolution(Res_X as integer, Res_Y as integer
 		ENTRER_SectionCritique()
 	
 		' Changer de resolution
+		CPCDOS_INSTANCE.CONSOLE_INSTANCE.Curseur_Affiche = false
 		Screenres Res_X, Res_Y, Bits, 4
+		cpc_ecran_invalider()
 		
 		ScreenInfo this.Resolution_X, this.Resolution_Y, this.Bits_Par_Pixels, this.Octets_Par_Pixels, this.Taille_memoire, this.Frequence, this.DriverVideo
 		

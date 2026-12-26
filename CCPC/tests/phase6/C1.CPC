@@ -1,0 +1,14 @@
+// Commandes reseau, objets absents
+set/ R = TEMP\P6
+write/ %R%_A.TXT = ligne 1
+// Reseau
+@#FC server/ /stop:99
+@#FD client/ /stop:99
+@#FE server/ 
+@#FF client/ 
+// Objets absents
+@#GB close/ /handle:12345
+@#GC close/ /pid:98765
+@#GD refresh/ /handle:12345
+exe/ & TEMP\NEXISTE.CPC
+set/ FIN6 = 1

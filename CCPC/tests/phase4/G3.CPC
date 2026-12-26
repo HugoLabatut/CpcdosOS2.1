@@ -1,0 +1,21 @@
+// G3 : la fenetre de copie dans son thread, comme pendant une vraie copie
+demarrer/
+ccp/ /pause 1000
+ccp/ /set.level = 3
+set/ CPC_SYS.IO.COPY_GUI.SRC = KRNL/A.TXT
+set/ CPC_SYS.IO.COPY_GUI.DST = TEMP/A.TXT
+set/ CPC_SYS.IO.COPY_GUI.PCT = 0
+set/ CPC_SYS.IO.COPY_GUI.SPEED = 4096
+set/ CPC_SYS.IO.COPY_GUI.CANCEL = 0
+set/ CPC_SYS.IO.COPY_GUI.DONE = 0
+set/ CPC_SYS.IO.COPY_GUI.RESULT = 0
+CMD/ /THREAD[STD] EXE/ & KRNL/CONFIG/ENV_GUI/COPY.CPC
+ccp/ /pause 1000
+ccp/ /pause 1000
+set/ CPC_SYS.IO.COPY_GUI.PCT = 40
+ccp/ /pause 1000
+ccp/ /pause 1000
+set/ CPC_SYS.IO.COPY_GUI.SPEED = 4194304
+set/ CPC_SYS.IO.COPY_GUI.PCT = 80
+ccp/ /pause 1000
+ccp/ /pause 1000

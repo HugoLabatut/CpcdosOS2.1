@@ -14,25 +14,9 @@ Type _SHELL_Memoire_CCP__
 		CONST _MAX_FONCTION_PUBLIC			as integer = 256 ' idem
 		
 		CONST _MAX_LABEL					as integer = 32
-		CONST CpcdosCP_Variable_MAXI 		as integer = 1024
 	
-		INDEX_Max(0 to 5)					as integer
-		
-		
-		' Nom des variables
-		CpcdosCP_Variable_Niveau1_nom		(0 to CpcdosCP_Variable_MAXI) 	as string ' Procedure
-		CpcdosCP_Variable_Niveau2_nom		(0 to CpcdosCP_Variable_MAXI)	as string ' application
-		CpcdosCP_Variable_Niveau3_nom		(0 to CpcdosCP_Variable_MAXI)	as string ' Utilisateur
-		CpcdosCP_Variable_Niveau4_nom		(0 to CpcdosCP_Variable_MAXI) 	as string ' OS
-		CpcdosCP_Variable_Niveau5_nom		(0 to CpcdosCP_Variable_MAXI) 	as string ' Kernel
-		
-		' Donnees des variables
-		CpcdosCP_Variable_Niveau1_Donnees	(0 to CpcdosCP_Variable_MAXI) 	as String ' Procedure
-		CpcdosCP_Variable_Niveau2_Donnees	(0 to CpcdosCP_Variable_MAXI) 	as String ' application
-		CpcdosCP_Variable_Niveau3_Donnees	(0 to CpcdosCP_Variable_MAXI) 	as String ' Utilisateur
-		CpcdosCP_Variable_Niveau4_Donnees	(0 to CpcdosCP_Variable_MAXI) 	as String ' OS
-		CpcdosCP_Variable_Niveau5_Donnees	(0 to CpcdosCP_Variable_MAXI) 	as String ' Kernel
-		
+		' Les variables sont dans la VM CCPC : ccpc_k_set() et ccpc_k_get() (CCPC.bi)
+
 		' Tableau des noms de fonctions, arguments, source et niveau
 		TAB_FONCTION_CCP_ARG				(0 to _MAX_FONCTION_PUBLIC) 	as Integer
 		TAB_FONCTION_CCP_NIV				(0 to _MAX_FONCTION_PUBLIC)		as Integer
@@ -44,14 +28,11 @@ End type
 
 
 Type _SHELL_Cpcdos_OSx__ 
-	private:	
-		
-		MEMOIRE_CCP				as 	_SHELL_Memoire_CCP__
-		
-	
-		SECTION_CRITIQUE		as boolean = FALSE 
-		
 	public:
+	
+		' Utilises par les commandes : CpcdosCP/CMD_*.bas
+		MEMOIRE_CCP				as 	_SHELL_Memoire_CCP__
+		SECTION_CRITIQUE		as boolean = FALSE 
 	
 		CONST _MAX_CMD_CCP 		as integer = 150
 		
@@ -61,7 +42,18 @@ Type _SHELL_Cpcdos_OSx__
 	
 	
 		Cpcdos_Optimisation 	as integer
-		
+
+		' Mode trace CCPC (phase 0) : CCP/ /TRACE = 1
+		'  Journalise lignes, commandes, variables et retours dans TRACE.LOG
+		'  = 2 : seulement les variables, avec le bytecode de la VM
+		TRACE_ACTIF				as integer = 0
+
+		' Moteur qui execute les fichiers : CCP/ /ENGINE = VM | LEGACY
+		'  1 : la VM CCPC, 0 : l'ancien interpreteur (CpcdosCP/LEGACY.bas)
+		MOTEUR_VM				as integer = 1
+		Declare Function En_Section_Critique		() as boolean
+		Declare Sub 	 CCP_Trace					(byval Type_EVT as String, byval Champ_1 as String, byval Champ_2 as String, byval Champ_3 as String)
+
 		Declare Sub 	 _INIT_CpcdosCP_CMD			()
 		Declare Function CpcdosCP_SHELL				(ByVal _COMMANDE_ as String, byval _CLE as double, byval NIVEAU_CCP as integer, byval Param_1 as integer, byval Param_2 as String) as String
 		Declare Function CCP_Verifier_Syntaxe		(_COMMANDE_ as String, Position as integer) as integer
@@ -80,5 +72,4 @@ Type _SHELL_Cpcdos_OSx__
 		Declare Function Gest_variables_Suppr 		(Nom as string, niveau as integer, _id_kernel as uinteger, _id_os as uinteger, _id_utilisateur as uinteger, _id_PID as uinteger, _id_TID as uinteger) as integer
 		Declare Function Gest_variables_GrapNIV 	(Nom as string, niveau as integer, niveauDEST as integer, _id_kernel as uinteger, _id_os as uinteger, _id_utilisateur as uinteger, _id_PID as uinteger, _id_TID as uinteger) as integer
 		Declare Function Gest_variables_Verif 		(Nom_verif as string, niveau as integer, _id_kernel as uinteger, _id_os as uinteger, _id_utilisateur as uinteger, _id_PID as uinteger, _id_TID as uinteger) as double
-		Declare Function Gest_variables_Libre 		(niveau as integer) as integer
 End type

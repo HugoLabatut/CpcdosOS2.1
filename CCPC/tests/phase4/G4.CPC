@@ -1,0 +1,10 @@
+// G4 : les fonctions graphiques du noyau, bureau demarre
+demarrer/
+set/ HANDLE_W = /F:gui.create_window(fen_g4, Fenetre G4, 30, 60, 300, 200, TYPE:0, 100:120:140, 200:200:200, 220)
+txt/ handle %HANDLE_W%
+/F:gui.create_picturebox(%HANDLE_W%, img_g4, 5, 5, 60, 60, IMGAUTO:2, 0, 0, OS/MEDIA/GUI/ico_copy.png)
+set/ HANDLE_M = /F:gui.create_context_menu(400, 300, 150, 100)
+set/ HANDLE_T = /F:gui.textbloc_context_menu(%HANDLE_W%, txt_g4, Un choix, 5, 80, 100, 20, 200, 210, 220)
+txt/ handle %HANDLE_M% handle %HANDLE_T%
+ccp/ /pause 1000
+txt/ fin G4

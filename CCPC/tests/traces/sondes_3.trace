@@ -1,0 +1,198 @@
+#	CCPC-TRACE v1	2026-12-21 10:20:55	
+L	KRNL\KRNL.CPC	100	EXE/ & CCPC\TESTS\RUN\SONDES.CPC
+C	exe/	2	EXE/ & CCPC\TESTS\RUN\SONDES.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\SONDES.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\SONDES.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:20:56
+V	2	_EXE_DATE_	2026-12-21 10:20:56
+L	CCPC\TESTS\RUN\SONDES.CPC	9	txt/ === SONDES CCPC phase 0 ===
+C	txt/	2	txt/ === SONDES CCPC phase 0 ===
+L	CCPC\TESTS\RUN\SONDES.CPC	12	set/ S1_A = "abc"
+C	set/	2	set/ S1_A = "abc"
+V	2	S1_A	"abc"
+L	CCPC\TESTS\RUN\SONDES.CPC	13	set/ S1_B = abc
+C	set/	2	set/ S1_B = abc
+V	2	S1_B	abc
+L	CCPC\TESTS\RUN\SONDES.CPC	14	txt/ S1 A=[%S1_A%] B=[%S1_B%]
+C	txt/	2	txt/ S1 A=["abc"] B=[abc]
+L	CCPC\TESTS\RUN\SONDES.CPC	15	if/ "%S1_A%" == "abc" then: txt/ S1 IF-A-EGAL
+C	if/	2	if/ ""abc"" == "abc" then: txt/ S1 IF-A-EGAL
+R	SI:FAUX		
+L	CCPC\TESTS\RUN\SONDES.CPC	16	if/ "%S1_B%" == "abc" then: txt/ S1 IF-B-EGAL
+C	if/	2	if/ "abc" == "abc" then: txt/ S1 IF-B-EGAL
+C	txt/	2	txt/ S1 IF-B-EGAL
+L	CCPC\TESTS\RUN\SONDES.CPC	19	set/ S2_V = \#NULL
+C	set/	2	set/ S2_V = \#NULL
+V	2	S2_V	\#NULL
+L	CCPC\TESTS\RUN\SONDES.CPC	20	if/ "%S2_V%" == "" then: txt/ S2 VIDE-EGAL
+C	if/	2	if/ "" == "" then: txt/ S2 VIDE-EGAL
+C	txt/	2	txt/ S2 VIDE-EGAL
+L	CCPC\TESTS\RUN\SONDES.CPC	21	if/ "%S2_V%" != "" then: txt/ S2 VIDE-DIFF
+C	if/	2	if/ "" != "" then: txt/ S2 VIDE-DIFF
+R	SI:FAUX		
+L	CCPC\TESTS\RUN\SONDES.CPC	22	if/ "-1" == "-1" then: txt/ S2 NEG-EGAL
+C	if/	2	if/ "-1" == "-1" then: txt/ S2 NEG-EGAL
+C	txt/	2	txt/ S2 NEG-EGAL
+L	CCPC\TESTS\RUN\SONDES.CPC	23	if/ "01" == "1" then: txt/ S2 NUM-EGAL
+C	if/	2	if/ "01" == "1" then: txt/ S2 NUM-EGAL
+C	txt/	2	txt/ S2 NUM-EGAL
+L	CCPC\TESTS\RUN\SONDES.CPC	24	if/ "01" != "1" then: txt/ S2 NUM-DIFF
+C	if/	2	if/ "01" != "1" then: txt/ S2 NUM-DIFF
+R	SI:FAUX		
+L	CCPC\TESTS\RUN\SONDES.CPC	27	set/ S3_A = /C(10 / 4)
+C	set/	2	set/ S3_A = 2.5
+V	2	S3_A	2.5
+L	CCPC\TESTS\RUN\SONDES.CPC	28	set/ S3_B = /C(1 / 3)
+C	set/	2	set/ S3_B = 0.3333333333333333
+V	2	S3_B	0.3333333333333333
+L	CCPC\TESTS\RUN\SONDES.CPC	29	set/ S3_C = /C(100000000 * 100000000)
+C	set/	2	set/ S3_C = 17
+V	2	S3_C	17
+L	CCPC\TESTS\RUN\SONDES.CPC	30	set/ S3_E = /C(1 / 100000)
+C	set/	2	set/ S3_E = -4
+V	2	S3_E	-4
+L	CCPC\TESTS\RUN\SONDES.CPC	31	set/ S3_D = 9
+C	set/	2	set/ S3_D = 9
+V	2	S3_D	9
+L	CCPC\TESTS\RUN\SONDES.CPC	32	set/ S3_D++
+C	set/	2	set/ S3_D++
+C	set/	2	SET/ S3_D = 10
+V	2	S3_D	10
+L	CCPC\TESTS\RUN\SONDES.CPC	33	txt/ S3 A=[%S3_A%] B=[%S3_B%] C=[%S3_C%] D=[%S3_D%] E=[%S3_E%]
+C	txt/	2	txt/ S3 A=[2.5] B=[0.3333333333333333] C=[17] D=[10] E=[-4]
+L	CCPC\TESTS\RUN\SONDES.CPC	36	set/ S4_A = /C(2 + 3 * 4)
+C	set/	2	set/ S4_A = 14
+V	2	S4_A	14
+L	CCPC\TESTS\RUN\SONDES.CPC	37	set/ S4_B = /C((2 + 3) * 4)
+C	set/	2	set/ S4_B = 20
+V	2	S4_B	20
+L	CCPC\TESTS\RUN\SONDES.CPC	38	set/ S4_C = /C(5 - -2)
+C	set/	2	set/ S4_C = 5
+V	2	S4_C	5
+L	CCPC\TESTS\RUN\SONDES.CPC	39	set/ S4_D = /C(10 - 2 - 3)
+C	set/	2	set/ S4_D = 5
+V	2	S4_D	5
+L	CCPC\TESTS\RUN\SONDES.CPC	40	set/ S4_E = /C(10 - 2 + 3)
+C	set/	2	set/ S4_E = 5
+V	2	S4_E	5
+L	CCPC\TESTS\RUN\SONDES.CPC	41	set/ S4_F = /C(8 / 4 * 2)
+C	set/	2	set/ S4_F = 1
+V	2	S4_F	1
+L	CCPC\TESTS\RUN\SONDES.CPC	42	txt/ S4 A=[%S4_A%] B=[%S4_B%] C=[%S4_C%] D=[%S4_D%] E=[%S4_E%] F=[%S4_F%]
+C	txt/	2	txt/ S4 A=[14] B=[20] C=[5] D=[5] E=[5] F=[1]
+L	CCPC\TESTS\RUN\SONDES.CPC	46	exe/ & CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	exe/	2	exe/ & CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\PHASE0\SONDES_L.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\PHASE0\SONDES_L.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\PHASE0
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\PHASE0
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:20:56
+V	2	_EXE_DATE_	2026-12-21 10:20:56
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	2	goto/ L33
+C	goto/	2	goto/ L33
+R	ALLER/ L33		
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	68	txt/ S5 label L33
+C	txt/	2	txt/ S5 label L33
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	69	goto/ L35
+C	goto/	2	goto/ L35
+R	ALLER/ L35		
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	73	txt/ S5 label L35
+C	txt/	2	txt/ S5 label L35
+L	CCPC\TESTS\PHASE0\SONDES_L.CPC	74	txt/ S5 FIN
+C	txt/	2	txt/ S5 FIN
+R	&RETOUR		
+L	CCPC\TESTS\RUN\SONDES.CPC	49	set/ S6_N = 0
+C	set/	2	set/ S6_N = 0
+V	2	S6_N	0
+L	CCPC\TESTS\RUN\SONDES.CPC	50	:S6_BOUCLE:
+L	CCPC\TESTS\RUN\SONDES.CPC	51	set/ S6_N++
+C	set/	2	set/ S6_N++
+C	set/	2	SET/ S6_N = 1
+V	2	S6_N	1
+L	CCPC\TESTS\RUN\SONDES.CPC	52	if/ "%S6_N%" < "3" then:
+C	if/	2	if/ "1" < "3" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES.CPC	53	txt/ S6 DANS-IF %S6_N%
+C	txt/	2	txt/ S6 DANS-IF 1
+L	CCPC\TESTS\RUN\SONDES.CPC	54	goto/ S6_BOUCLE
+C	goto/	2	goto/ S6_BOUCLE
+R	ALLER/ S6_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES.CPC	51	set/ S6_N++
+C	set/	2	set/ S6_N++
+C	set/	2	SET/ S6_N = 2
+V	2	S6_N	2
+L	CCPC\TESTS\RUN\SONDES.CPC	52	if/ "%S6_N%" < "3" then:
+C	if/	2	if/ "2" < "3" then:
+R	SI:ALORS		
+L	CCPC\TESTS\RUN\SONDES.CPC	53	txt/ S6 DANS-IF %S6_N%
+C	txt/	2	txt/ S6 DANS-IF 2
+L	CCPC\TESTS\RUN\SONDES.CPC	54	goto/ S6_BOUCLE
+C	goto/	2	goto/ S6_BOUCLE
+R	ALLER/ S6_BOUCLE		
+L	CCPC\TESTS\RUN\SONDES.CPC	51	set/ S6_N++
+C	set/	2	set/ S6_N++
+C	set/	2	SET/ S6_N = 3
+V	2	S6_N	3
+L	CCPC\TESTS\RUN\SONDES.CPC	52	if/ "%S6_N%" < "3" then:
+C	if/	2	if/ "3" < "3" then:
+R	SI:SINON		
+L	CCPC\TESTS\RUN\SONDES.CPC	55	end/ if
+C	end/	2	end/ if
+R	SI:FIN		
+L	CCPC\TESTS\RUN\SONDES.CPC	56	txt/ S6 APRES-BOUCLE %S6_N%
+C	txt/	2	txt/ S6 APRES-BOUCLE 3
+L	CCPC\TESTS\RUN\SONDES.CPC	57	if/ "1" == "2" then:
+C	if/	2	if/ "1" == "2" then:
+R	SI:SINON		
+L	CCPC\TESTS\RUN\SONDES.CPC	60	txt/ S6 SINON-OK
+C	txt/	2	txt/ S6 SINON-OK
+L	CCPC\TESTS\RUN\SONDES.CPC	61	end/ if
+C	end/	2	end/ if
+R	SI:FIN		
+L	CCPC\TESTS\RUN\SONDES.CPC	65	declare/ sonde.echo(valeur) : LEVEL(2)
+C	declare/	2	declare/ sonde.echo(valeur) : LEVEL(2)
+L	CCPC\TESTS\RUN\SONDES.CPC	66	function/ sonde.echo(valeur)
+C	function/	2	function/ sonde.echo(valeur)
+R	FONCTION:sonde.echo(valeur)		
+L	CCPC\TESTS\RUN\SONDES.CPC	69	set/ S7_X = bonjour
+C	set/	2	set/ S7_X = bonjour
+V	2	S7_X	bonjour
+L	CCPC\TESTS\RUN\SONDES.CPC	70	##FONCTION=:CCPC\TESTS\RUN\SONDES.CPC:=##set/ S7_R = /F:sonde.echo(%S7_X%)
+C	exe/	2	EXE/ CCPC\TESTS\RUN\SONDES.CPC /FN:sonde.echo(%S7_X%)->23623372870
+C	set/	2	SET/ _EXE_PATH_ = CCPC\TESTS\RUN\SONDES.CPC
+V	2	_EXE_PATH_	CCPC\TESTS\RUN\SONDES.CPC
+C	set/	2	SET/ _EXE_PATH_DIR_ = CCPC\TESTS\RUN
+V	2	_EXE_PATH_DIR_	CCPC\TESTS\RUN
+C	set/	2	SET/ _EXE_PID_ = 1
+V	2	_EXE_PID_	1
+C	set/	2	SET/ _EXE_TID_ = 0
+V	2	_EXE_TID_	0
+C	set/	2	SET/ _EXE_DATE_ = 2026-12-21 10:20:56
+V	2	_EXE_DATE_	2026-12-21 10:20:56
+C	set/	1	SET/ VALEUR = bonjour
+V	1	VALEUR	bonjour
+L	CCPC\TESTS\RUN\SONDES.CPC	67	return/ [%valeur%]
+C	return/	1	return/ [bonjour]
+R	FONCTION-RETOUR:[bonjour]		
+C	set/	2	set/ S7_R = [bonjour]
+V	2	S7_R	[bonjour]
+L	CCPC\TESTS\RUN\SONDES.CPC	71	txt/ S7 R=%S7_R%
+C	txt/	2	txt/ S7 R=[bonjour]
+L	CCPC\TESTS\RUN\SONDES.CPC	74	txt/ S8 ce texte contient CLS/ au milieu
+C	txt/	2	txt/ S8 ce texte contient CLS/ au milieu
+L	CCPC\TESTS\RUN\SONDES.CPC	76	txt/ === FIN SONDES ===
+C	txt/	2	txt/ === FIN SONDES ===
+R	&RETOUR		
+L	KRNL\KRNL.CPC	101	CCP/ /TRACE = 0
+C	ccp/	2	CCP/ /TRACE = 0
+#	CCPC-TRACE fin	2026-12-21 10:20:56	

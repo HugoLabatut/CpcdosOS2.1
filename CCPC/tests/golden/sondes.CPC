@@ -1,0 +1,76 @@
+// CCPC - Phase 0 : sondes de comportement de l'interpreteur
+// A executer sous trace :
+//     CCP/ /TRACE = 1
+//     EXE/ CCPC\TESTS\PHASE0\SONDES.CPC
+//     CCP/ /TRACE = 0
+// puis archiver TRACE.LOG dans CCPC/tests/traces/sondes_<n>.trace
+// Chaque sonde affiche "S<n>" puis le resultat ; voir CCPC/LANGAGE.md section 12.
+
+txt/ === SONDES CCPC phase 0 ===
+
+// S1 : guillemets conserves dans SET/ ?
+set/ S1_A = "abc"
+set/ S1_B = abc
+txt/ S1 A=[%S1_A%] B=[%S1_B%]
+if/ "%S1_A%" == "abc" then: txt/ S1 IF-A-EGAL
+if/ "%S1_B%" == "abc" then: txt/ S1 IF-B-EGAL
+
+// S2 : chaine vide et symetrie de !=
+set/ S2_V = \#NULL
+if/ "%S2_V%" == "" then: txt/ S2 VIDE-EGAL
+if/ "%S2_V%" != "" then: txt/ S2 VIDE-DIFF
+if/ "-1" == "-1" then: txt/ S2 NEG-EGAL
+if/ "01" == "1" then: txt/ S2 NUM-EGAL
+if/ "01" != "1" then: txt/ S2 NUM-DIFF
+
+// S3 : format STR() dans /C() et ++
+set/ S3_A = /C(10 / 4)
+set/ S3_B = /C(1 / 3)
+set/ S3_C = /C(100000000 * 100000000)
+set/ S3_E = /C(1 / 100000)
+set/ S3_D = 9
+set/ S3_D++
+txt/ S3 A=[%S3_A%] B=[%S3_B%] C=[%S3_C%] D=[%S3_D%] E=[%S3_E%]
+
+// S4 : priorite et negatifs dans /C()
+set/ S4_A = /C(2 + 3 * 4)
+set/ S4_B = /C((2 + 3) * 4)
+set/ S4_C = /C(5 - -2)
+set/ S4_D = /C(10 - 2 - 3)
+set/ S4_E = /C(10 - 2 + 3)
+set/ S4_F = /C(8 / 4 * 2)
+txt/ S4 A=[%S4_A%] B=[%S4_B%] C=[%S4_C%] D=[%S4_D%] E=[%S4_E%] F=[%S4_F%]
+
+// S5 : plus de 31 labels (voir SONDES_L.CPC)
+// Le & est indispensable : sans lui, l'appelant s'arrete apres l'appele
+exe/ & CCPC\TESTS\PHASE0\SONDES_L.CPC
+
+// S6 : GOTO/ hors d'un bloc IF/ multiligne
+set/ S6_N = 0
+:S6_BOUCLE:
+set/ S6_N++
+if/ "%S6_N%" < "3" then:
+	txt/ S6 DANS-IF %S6_N%
+	goto/ S6_BOUCLE
+end/ if
+txt/ S6 APRES-BOUCLE %S6_N%
+if/ "1" == "2" then:
+	txt/ S6 ERREUR-BRANCHE-FAUSSE
+else:
+	txt/ S6 SINON-OK
+end/ if
+
+// S7 : argument /F: contenant %var%
+// (le nom ne doit pas contenir "CPC.", sinon il est pris pour une fonction noyau)
+declare/ sonde.echo(valeur) : LEVEL(2)
+function/ sonde.echo(valeur)
+	return/ [%valeur%]
+end/ function
+set/ S7_X = bonjour
+set/ S7_R = /F:sonde.echo(%S7_X%)
+txt/ S7 R=%S7_R%
+
+// S8 : reconnaissance de commande par sous-chaine (LANGAGE.md 3.1)
+txt/ S8 ce texte contient CLS/ au milieu
+
+txt/ === FIN SONDES ===
