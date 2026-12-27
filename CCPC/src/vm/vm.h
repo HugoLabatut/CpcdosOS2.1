@@ -196,7 +196,7 @@ typedef struct { char *name, *src; int argc, level; } declared;
 struct ccpvm {
     ccpvm_host host;
     unsigned flags;
-    int trace, delegate, stop, oom, since_yield;
+    int trace, stop, oom, since_yield;
     vars v;
     chunk *chunks;
     declared *decl;

@@ -12,6 +12,16 @@
 		[AJOUTS]
 		- [CPCDOSC+] Nouveau CpcdosC+ en C et Assembleur
 		- [KERNEL] Réécriture d'une partie du projet en C et Assembleur
+		- [KERNEL] Noyau entièrement réécrit en C++, C et Assembleur : FreeBASIC n'est plus utilisé (PORTAGE.md)
+					* CPCLDR.EXE trois fois plus petit
+					* L'ancien interpréteur CpcdosC+ (CCP/ /ENGINE = LEGACY) est retiré
+		- [GUI] Affichage, images, souris et clavier en mode graphique réécrits en C++ (dossier Ecran), sans la bibliothèque graphique de FreeBASIC
+					* Texte 2 à 3 fois plus rapide, affichage identique au pixel près
+					* Une résolution absente de la carte vidéo est affichée au centre d'un mode plus grand
+		- [KERNEL] Cœur du noyau réécrit en C++ : mémoire des images, système, fichiers, ZIP, threads, console, démarrage
+		- [GUI] Interface graphique réécrite en C++ : fenêtres, boutons, zones de texte, listes, images, explorateur
+		- [CPCDOSC+] Commandes réécrites en C++ et appelées directement par la machine virtuelle CpcdosC+
+		- [GUI] Le bureau fonctionne en 16 bits par pixel
 		- [CONSOLE] Curseur clignotant dans la console CpcdosC+
 					* Déplacement avec GAUCHE, DROITE, DEBUT et FIN
 					* Insertion et suppression (SUPPR, RETOUR) au milieu de la ligne
@@ -45,6 +55,16 @@
 		- [KERNEL] L'ordonnanceur ne tourne plus avec les interruptions coupées
 		- [GUI] Le curseur des zones de texte clignote toutes les 500 ms
 		- [GUI] Une fenêtre sans barre de titre ne laisse plus de traits en haut de l'écran
+		- [KERNEL] Les messages d'arrêt affichent la date au lieu de <FORMAT ERR>
+		- [CPCDOSC+] WRITE/ remplace un fichier qui existe déjà
+		- [CPCDOSC+] RENAME/ signale un échec et ne remplace pas un autre fichier
+		- [CPCDOSC+] DECOMPRESS/ extrait toute l'archive en une seule fois
+		- [KERNEL] SYS/ /DEBUG /SERVER:TCP n'arrête plus le noyau
+		- [GUI] Les images JPEG ne sont plus délavées
+		- [GUI] Les images JPEG et PNG en niveaux de gris, et les PNG à 16 bits par couleur, s'affichent correctement
+		- [GUI] Une image abîmée donne une erreur au lieu de planter le noyau
+		- [NETWORK] Le démarrage du serveur Telnet n'écrase plus les paramètres de sa console
+		- [NETWORK] Un serveur ou un client en pause ne bloque plus le processeur
 
 
 -----------------------------------------------------------------------------------------------------------

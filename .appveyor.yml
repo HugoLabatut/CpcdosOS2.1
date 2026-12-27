@@ -6,17 +6,17 @@ environment:
   DJGPP_RT_TAG: v10.2.0.4
   DJGPP_ROOT: C:/DJGPP_RT-10.2.0.4
 
-# Chaine DJGPP + FreeBASIC conservee entre les builds
+# Chaine DJGPP conservee entre les builds
 cache:
   - C:\DJGPP_RT-10.2.0.4 -> .appveyor.yml
 
 install:
   # Chaine DJGPP_RT (celle de CWC) : depot VLianceTool/DJGPP_RT, binaires en archives *.7z.-ex
   - ps: |
-      if (-not (Test-Path "C:\DJGPP_RT-10.2.0.4\FreeBASIC\fbc.exe")) {
+      if (-not (Test-Path "C:\DJGPP_RT-10.2.0.4\bin\i586-pc-msdosdjgpp-g++.exe")) {
         Invoke-WebRequest "https://github.com/VLianceTool/DJGPP_RT/archive/refs/tags/$env:DJGPP_RT_TAG.zip" -OutFile C:\djgpp_rt.zip
         7z x C:\djgpp_rt.zip -oC:\ -y | Out-Null
-        foreach ($a in "bin", "FreeBASIC", "i586-pc-msdosdjgpp", "libexec") {
+        foreach ($a in "bin", "i586-pc-msdosdjgpp", "libexec") {
           7z x "C:\DJGPP_RT-10.2.0.4\$a.7z.-ex" -t7z -oC:\DJGPP_RT-10.2.0.4 -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "Extraction de $a.7z.-ex impossible" }
         }

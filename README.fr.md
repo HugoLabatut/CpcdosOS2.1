@@ -24,7 +24,7 @@ Windows | [![Build status](https://ci.appveyor.com/api/projects/status/nfkdxmis9
 
 ## Comment compiler
 ### Avec GNU Make (recommandé)
- - Il faut une chaîne **DJGPP + FreeBASIC**. Celle fournie par [CWC](https://github.com/VLiance/Cwc) convient (`Toolchain\VLianceTool\DJGPP_RT\DJGPP_RT-10.2.0.4`).
+ - Il faut une chaîne **DJGPP** (GCC 10). FreeBASIC n'est plus nécessaire. Celle fournie par [CWC](https://github.com/VLiance/Cwc) convient (`Toolchain\VLianceTool\DJGPP_RT\DJGPP_RT-10.2.0.4`).
  - Il faut aussi **GNU Make** et un shell POSIX (MSYS2, Git Bash + make, ou Linux).
  - Si votre chaîne n'est pas au chemin par défaut indiqué dans `config.mk`, créez `config.local.mk` avec : `DJGPP_ROOT = C:/chemin/vers/DJGPP_RT-10.2.0.4`
  - À la racine du dépôt :
@@ -36,16 +36,19 @@ Windows | [![Build status](https://ci.appveyor.com/api/projects/status/nfkdxmis9
 ### Avec CWC (historique)
  - Téléchargez et installez la dernière version de [CWC](https://github.com/VLiance/Cwc)
  - Puis exécutez simplement le fichier `OS2.1\_Make_CpcDos_.cwMake` _associé à CWC_
+ - Ces fichiers datent du noyau en FreeBASIC : ils ne construisent plus le noyau actuel.
 
 ### Lancer Cpcdos dans QEMU
 Aucun disque à monter, et VMware n'est pas nécessaire.
  - Installez [QEMU](https://www.qemu.org/download/#windows) et Python 3. Sous Windows, activez la fonctionnalité « Plateforme de l'hyperviseur Windows », sinon l'émulation est très lente.
  - Dans `config.local.mk`, indiquez le disque VMware d'une VM Cpcdos existante : `VMDK = C:/chemin/vers/disque.vmdk`. Il est seulement lu, puis copié dans `vm/cpcdos.img`.
  - `make qemu` construit le noyau si nécessaire, le copie dans l'image et démarre Cpcdos.
+ - `make virtualbox` fait la même chose dans [VirtualBox](https://www.virtualbox.org/), avec sa propre copie de `vm/cpcdos.img`. La machine « Cpcdos » est créée la première fois, dans `VirtualBox VMs` de votre dossier personnel ; ses réglages se changent ensuite dans VirtualBox. Seul le noyau est mis à jour à chaque lancement : pour reprendre toute l'image, supprimez la machine et ses fichiers. Éteignez-la avant de relancer la commande. Autre dossier d'installation : `VBOX_DIR` dans `config.local.mk`.
  - `make vm-put SRC=bin/KRNL/KRNL.CPC DEST=/CPCDOS/KRNL/KRNL.CPC` copie un fichier vers l'image, `make vm-get` fait l'inverse. Fermez QEMU avant.
  - `make vm-trace SCRIPT=mon_script.CPC` exécute un script et récupère sa trace dans `out/`.
- - `make vm-compare SCRIPT=mon_script.CPC` compare l'ancien interpréteur et la VM CCPC. Cpcdos utilise la VM ; `CCP/ /ENGINE = LEGACY` revient à l'ancien interpréteur, et `make LEGACY=0` construit un noyau sans lui.
- - `make pixels-test` vérifie dans QEMU que les boucles de pixels en assembleur donnent les mêmes images que leur référence en C et que le FreeBASIC d'origine, puis affiche leur vitesse.
+ - `make vm-compare SCRIPT=mon_script.CPC` exécute le script ligne par ligne puis en bytecode, et compare les traces ; `make noyau-test` rejoue tous les scripts qui ont une trace de référence (plusieurs minutes).
+ - `make pixels-test` vérifie dans QEMU que les boucles de pixels en assembleur donnent les mêmes images que leur référence en C, puis affiche leur vitesse.
+ - `make socle-test` vérifie dans QEMU les chaînes C++ du noyau. Le passage du noyau de FreeBASIC à C++ est décrit dans [PORTAGE.md](OS2.1/Cpcdos/PORTAGE.md).
  - `make qemu` présente le disque en SATA, bien plus rapide à lire. Pour revenir à l'IDE, définissez `QEMU_DISK` dans `config.local.mk` (voir `config.mk`).
  - Pour repartir du disque d'origine : supprimez `vm/cpcdos.img`, puis `make vm-image`.
  - Avec l'accélération Windows, un redémarrage demandé depuis Cpcdos (`SYS/ /REBOOT`) ferme QEMU. Relancez `make qemu`.

@@ -8,8 +8,8 @@
       - dessin dans la page de travail : comparaison ligne par ligne, seules
         les lignes differentes sont copiees et envoyees a la carte video.
 
-    Tout dessin de gfxlib passe par fb_hPrepareTarget (cible NULL = ecran),
-    branche par -wrap,fb_hPrepareTarget (build/FB/ARGS.CFG).
+    Tout dessin dans l'ecran met `ecran_touche` a vrai (cibler(), dans
+    OS2.1/Cpcdos/Ecran/images.cpp).
     SET CPCDOS_ZONES=OFF avant CPCLDR.EXE : tout est recopie a chaque image.  */
 
 // CPinti est compile en -O0, trop lent pour comparer 5 Mo par image
@@ -19,25 +19,9 @@
 #include <string.h>
 #include <sys/time.h>
 
-// Debut de la structure FBGFX de FreeBASIC 1.07.1 (gfxlib2, fb_gfx.h)
-struct FBGFX {
-	int id, mode;
-	unsigned char** page;
-	int nombre_pages, page_visible;
-	unsigned char* ecran;		// page affichee par le pilote
-	int largeur, hauteur, profondeur, octets_pixel;
-	int pas;			// octets par ligne
-	void *palette, *palette_carte, *couleurs;
-	unsigned char* lignes_sales;	// 1 = ligne a envoyer a la carte video
-};
+#include "ecran.h"
 
 extern "C" {
-	extern FBGFX* __fb_gfx;
-	void fb_GfxLock(void);
-	void fb_GfxUnlock(int debut, int fin);
-	void __real_fb_hPrepareTarget(void* contexte, void* cible);
-	void __wrap_fb_hPrepareTarget(void* contexte, void* cible);
-
 	int  cpc_ecran_debut(int travail, int visible, int forcer, const void* curseur, int x, int y, const void* curseur_2, int x_2, int y_2);
 	void cpc_ecran_fin(void);
 	void cpc_ecran_invalider(void);
@@ -53,7 +37,6 @@ struct Curseur {
 	int x[2], y[2];
 };
 
-bool dessin = true;		// ecran touche depuis la derniere image
 bool invalide = true;		// page visible inconnue : tout recopier
 Curseur affiche;
 
@@ -77,7 +60,7 @@ bool toujours_tout()
 }
 
 // Apres un changement de resolution
-bool preparer(const FBGFX* g, const unsigned char* page)
+bool preparer(const Ecran* g, const unsigned char* page)
 {
 	if (page == page_connue && g->hauteur == hauteur_connue && g->pas == pas_connu)
 		return true;
@@ -109,12 +92,6 @@ bool lignes_egales(const unsigned char* a, const unsigned char* b, size_t octets
 
 } // namespace
 
-void __wrap_fb_hPrepareTarget(void* contexte, void* cible)
-{
-	if (cible == NULL) dessin = true;
-	__real_fb_hPrepareTarget(contexte, cible);
-}
-
 void cpc_ecran_invalider(void)
 {
 	invalide = true;
@@ -123,10 +100,10 @@ void cpc_ecran_invalider(void)
 /*  Met la page visible a jour, sans curseur. Renvoie 0 s'il n'y a rien a
     faire ; sinon l'appelant dessine les curseurs annonces puis appelle
     cpc_ecran_fin(). "forcer" : la page de travail a pu etre ecrite
-    directement en memoire, sans passer par gfxlib.  */
+    directement en memoire, sans passer par les fonctions de dessin.  */
 int cpc_ecran_debut(int travail, int visible, int forcer, const void* curseur, int x, int y, const void* curseur_2, int x_2, int y_2)
 {
-	FBGFX* g = __fb_gfx;
+	Ecran* g = ecran;
 	if (g == NULL || travail >= g->nombre_pages || visible >= g->nombre_pages) return 0;
 
 	const unsigned char* source = g->page[travail];
@@ -139,7 +116,7 @@ int cpc_ecran_debut(int travail, int visible, int forcer, const void* curseur, i
 	if (curseur_2 != NULL) { voulu.image[1] = curseur_2; voulu.x[1] = x_2; voulu.y[1] = y_2; }
 
 	const bool tout = invalide || toujours_tout();
-	const bool comparer = dessin || forcer != 0;
+	const bool comparer = ecran_touche || forcer != 0;
 
 	cpc_ecran_mesures.images++;
 	if (!tout && !comparer && memcmp(&voulu, &affiche, sizeof voulu) == 0) {
@@ -151,7 +128,7 @@ int cpc_ecran_debut(int travail, int visible, int forcer, const void* curseur, i
 	const size_t pas = static_cast<size_t>(g->pas), hauteur = static_cast<size_t>(g->hauteur);
 
 	gettimeofday(&depart, NULL);
-	fb_GfxLock();
+	gfx_verrouiller();
 
 	for (size_t l = 0; l < hauteur; l++, source += pas, cible += pas) {
 		if (!tout) {
@@ -174,13 +151,13 @@ int cpc_ecran_debut(int travail, int visible, int forcer, const void* curseur, i
 
 void cpc_ecran_fin(void)
 {
-	FBGFX* g = __fb_gfx;
+	Ecran* g = ecran;
 	const size_t hauteur = static_cast<size_t>(g->hauteur);
 
 	memcpy(lignes_curseur, g->lignes_sales, hauteur);
 	for (size_t l = 0; l < hauteur; l++) g->lignes_sales[l] |= lignes_copiees[l];
-	dessin = false;		// les curseurs ne comptent pas
-	fb_GfxUnlock(0, -1);
+	ecran_touche = false;		// les curseurs ne comptent pas
+	gfx_deverrouiller(0, -1);
 
 	struct timeval fin;
 	gettimeofday(&fin, NULL);

@@ -396,7 +396,6 @@ void ccpvm_free(ccpvm *vm)
 }
 
 void ccpvm_set_trace(ccpvm *vm, int mode) { vm->trace = mode; }
-void ccpvm_set_delegate(ccpvm *vm, int on) { vm->delegate = on; }
 int ccpvm_tracing(const ccpvm *vm) { return vm->trace; }
 void ccpvm_stop(ccpvm *vm) { vm->stop = 1; }
 void ccpvm_get_stats(const ccpvm *vm, ccpvm_stats *out) { *out = vm->st; }

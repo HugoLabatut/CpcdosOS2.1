@@ -76,9 +76,10 @@ namespace cpinti
 		volatile long SectionCritique_RECURSIF = 0;
 		void begin_SectionCritique()
 		{
-			// Rendre le systeme non interruptible			
+			// Bloquer le changement de thread. Le multitache est cooperatif : ce drapeau
+			// suffit. Les interruptions restent actives, sinon l'horloge s'arrete et
+			// toute attente dans la section ne finit jamais
 			SECTION_CRITIQUE = true;
-			disable();
 			
 			// Plus on l'appel plus il faudra le remonter pour finir la scope
 			SectionCritique_RECURSIF++;
@@ -94,7 +95,6 @@ namespace cpinti
 			{
 				SectionCritique_RECURSIF = 0;
 				SECTION_CRITIQUE = false;
-				enable();
 			}
 		}
 		

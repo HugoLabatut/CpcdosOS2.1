@@ -66,6 +66,7 @@ def main():
         fs.f.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    sys.stdout.reconfigure(errors='replace')
     print(text.replace('\r', ''), end='')
     return 0 if text.rstrip().endswith('FIN') and 'ERREUR' not in text else 1
 

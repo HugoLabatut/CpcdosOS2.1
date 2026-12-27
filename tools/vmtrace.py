@@ -2,15 +2,13 @@
 """Execute un script CpcdosC+ sous trace dans QEMU, sans intervention.
 
   vmtrace.py IMAGE QEMU sortie.trace script.CPC [autres fichiers...]
-             [--timeout S] [--boot|--bare] [--engine VM|LEGACY] [--level 1|2] [--show] [--flags "options QEMU"]
+             [--timeout S] [--boot|--bare] [--level 1|2] [--show] [--flags "options QEMU"]
 
 Les fichiers sont copies dans /CPCDOS/CCPC/TESTS/RUN, puis KRNL.CPC est complete
 le temps du test pour lancer le premier d'entre eux sous CCP/ /TRACE et redemarrer
 (QEMU s'arrete alors, grace a -no-reboot). KRNL.CPC est restaure a la fin.
 Avec --boot, la trace commence des la premiere ligne de KRNL.CPC.
 Avec --bare, KRNL.CPC ne contient que le test : le demarrage est plus court.
-Avec --engine, KRNL.CPC ne fait que choisir le moteur puis lancer sa propre copie
-(KRNL2.CPC) : le demarrage passe donc lui aussi par ce moteur.
 --level 2 : seulement les variables, seul mode ou la VM utilise son bytecode.
 Code de retour : 0 si la trace est complete, 1 sinon (capture dans sortie.png).
 """
@@ -27,7 +25,6 @@ from fatimg import Fat32, FatError  # noqa: E402
 
 KRNL = '/CPCDOS/KRNL/KRNL.CPC'
 SAVE = '/CPCDOS/KRNL/KRNL.SAV'
-KRNL2 = '/CPCDOS/KRNL/KRNL2.CPC'
 RUN = '/CPCDOS/CCPC/TESTS/RUN/'
 LOG = '/CPCDOS/TRACE.LOG'
 
@@ -45,8 +42,6 @@ def restore(image):
     if exists(fs, SAVE):
         fs.put(KRNL, fs.get(SAVE))
         fs.rm(SAVE)
-    if exists(fs, KRNL2):
-        fs.rm(KRNL2)
 
 
 def screenshot(port, path):
@@ -70,7 +65,6 @@ def main():
     ap.add_argument('--timeout', type=int, default=90)
     ap.add_argument('--boot', action='store_true', help='trace aussi le demarrage')
     ap.add_argument('--bare', action='store_true', help='sans le demarrage de KRNL.CPC')
-    ap.add_argument('--engine', choices=('VM', 'LEGACY'), help='CCP/ /ENGINE')
     ap.add_argument('--level', type=int, choices=(1, 2), default=1, help='CCP/ /TRACE')
     ap.add_argument('--show', action='store_true', help='affiche la fenetre QEMU')
     ap.add_argument('--qmp', type=int, default=0, help='port QMP, pour piloter la souris par exemple')
@@ -93,10 +87,6 @@ def main():
     # Avec --boot, les numeros de ligne de KRNL.CPC sont decales de 1
     head = (start + '\r\n').encode('ascii') if a.boot else b''
     body = (b'' if a.bare else krnl) + '\r\n'.join(tail).encode('ascii')
-    if a.engine:
-        head += ('CCP/ /ENGINE = %s\r\nEXE/ & KRNL\\KRNL2.CPC\r\n' % a.engine).encode('ascii')
-        fs.put(KRNL2, body)
-        body = b''
     fs.put(KRNL, head + body)
     fs.f.close()
 

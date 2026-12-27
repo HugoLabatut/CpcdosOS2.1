@@ -2,19 +2,21 @@
 #  Build Cpcdos OS2.1 : GNU Make, remplace la chaine CWC (.cwMake)
 #
 #    make               construit out/CPCLDR.EXE
-#    make LEGACY=0      sans l'ancien interpreteur CpcdosC+
-#    make libs          construit seulement les 4 bibliotheques
+#    make libs          construit seulement les bibliotheques
 #    make install       copie CPCLDR.EXE dans $(INSTALL_DIR) (bin/ par defaut)
 #    make clean         supprime out/
 #    make config        affiche la configuration detectee
 #
 #    make qemu          lance Cpcdos dans QEMU avec le CPCLDR.EXE construit
+#    make virtualbox    la meme chose dans VirtualBox, sur une copie de l'image
 #    make vm-image      cree l'image QEMU depuis le disque VMware (VMDK=...)
 #    make vm-put SRC=fichier DEST=/CPCDOS/...    copie vers l'image (vm-get : inverse)
 #    make vm-trace SCRIPT=x.CPC                  execute un script sous trace
-#    make vm-compare SCRIPT=x.CPC                compare les moteurs LEGACY et VM
+#    make vm-compare SCRIPT=x.CPC                compare la VM exacte, le bytecode et la trace de reference
+#    make noyau-test    la meme chose pour tous les scripts qui ont une reference
 #
-#    make pixels-test   verifie les boucles de pixels (FreeBASIC = C = assembleur)
+#    make pixels-test   verifie les boucles de pixels (C = assembleur = resultats de reference)
+#    make socle-test    verifie les chaines C++ du noyau
 #
 #    make ccpc          construit le compilateur CCPC pour ce PC
 #    make ccpc-test     construit et teste CCPC
@@ -23,12 +25,12 @@
 #
 #  Configuration : config.mk (valeurs par defaut), config.local.mk (votre machine)
 #
-#  Etapes (identiques aux .cwMake) :
-#    1. libcpc.a    FreeBASIC  OS2.1/Cpcdos         (OS2.1/Cpcdos/ARGS.CFG)
+#  Etapes :
+#    1. libkrnl.a   C++ DJGPP  OS2.1/Cpcdos/*/*.cpp
 #    2. libcpnti.a  C++ DJGPP  OS2.1/CPinti         (core debug fs io network)
 #    3. libwrp.a    C++ DJGPP  CONTRIB/_CPC_WPR.cpp + objets precompiles
 #    4. libccpc.a   C DJGPP    CCPC/src             (VM CpcdosC+ du noyau)
-#    5. CPCLDR.EXE  edition de liens FreeBASIC       (build/FB/ARGS.CFG)
+#    5. CPCLDR.EXE  edition de liens g++ (OS2.1/Cpcdos/cpcdos.ld)
 #
 #  Rien n'est ecrit hors de $(OUT) : les .a versionnes du depot ne sont
 #  pas modifies.
@@ -68,38 +70,32 @@ CXX_WARN := -Wreturn-type -fexceptions -Werror=return-type \
 LIBDIR := $(OUT)/lib
 CPCLDR := $(OUT)/CPCLDR.EXE
 
-.PHONY: all libs cpc cpinti wrp ccpc-lib install clean config help \
-	vm-image vm-put vm-get vm-trace vm-compare qemu pixels-test ccpc ccpc-test ccpc-bench ccpc-dos
+.PHONY: all libs cpinti wrp ccpc-lib install clean config help \
+	vm-image vm-put vm-get vm-trace vm-compare noyau-test qemu virtualbox pixels-test socle-test krnl ccpc ccpc-test ccpc-bench ccpc-dos
 all: $(CPCLDR)
-libs: cpc cpinti wrp ccpc-lib
-cpc:    $(LIBDIR)/libcpc.a
+libs: krnl cpinti wrp ccpc-lib
+krnl:   $(LIBDIR)/libkrnl.a
 cpinti: $(LIBDIR)/libcpnti.a
 wrp:    $(LIBDIR)/libwrp.a
 ccpc-lib: $(LIBDIR)/libccpc.a
 
-# Retire -x (sortie) et -R/-RR (conservation des .asm a cote des sources)
-# d'un fichier d'arguments FreeBASIC, pour sortir dans $(OUT) sans polluer l'arbre
-define fb_cfg
-	@mkdir -p $(dir $(2))
-	awk '{ if ($$1 == "-x") next; o = ""; for (i = 1; i <= NF; i++) if ($$i != "-R" && $$i != "-RR") o = o (o == "" ? "" : " ") $$i; print o }' '$(1)' > '$(2)'
-endef
-
 # =====================================================================
-#  1. libcpc.a : noyau FreeBASIC
+#  1. libkrnl.a : le noyau
 # =====================================================================
-CPC_DIR  := OS2.1/Cpcdos
-CPC_SRCS := $(wildcard $(CPC_DIR)/*/*.bas $(CPC_DIR)/*/*.BAS $(CPC_DIR)/Include/*.bi)
+CPC_DIR    := OS2.1/Cpcdos
+KRNL_SRCS  := $(wildcard $(CPC_DIR)/Core/*.cpp $(CPC_DIR)/CpcdosCP/*.cpp $(CPC_DIR)/GUI/*.cpp $(CPC_DIR)/Network/*.cpp $(CPC_DIR)/Debug/*.cpp $(CPC_DIR)/Ecran/*.cpp)
+KRNL_OBJS  := $(patsubst $(CPC_DIR)/%.cpp,$(OUT)/obj/krnl/%.o,$(KRNL_SRCS))
+KRNL_FLAGS := -I $(CPC_DIR)/Include -I CCPC/include -I OS2.1/CPinti/include -idirafter build/djgpp/include \
+	-std=c++17 -O2 -march=i486 -fwrapv -fno-exceptions -fno-rtti \
+	-Wall -Wextra -Wshadow -Wcast-qual -Wsign-conversion -Wredundant-decls
 
-# Memoire de LEGACY : le changer reconstruit libcpc.a
-CPC_OPTS := $(OUT)/cfg/legacy.$(LEGACY)
-$(CPC_OPTS):
+$(OUT)/obj/krnl/%.o: $(CPC_DIR)/%.cpp
 	@mkdir -p $(@D)
-	rm -f $(OUT)/cfg/legacy.*
-	touch $@
+	$(CXX) $(KRNL_FLAGS) -MMD -MP -c $< -o $@
 
-$(LIBDIR)/libcpc.a: $(CPC_SRCS) $(CPC_DIR)/ARGS.CFG $(CPC_OPTS) | $(LIBDIR)
-	$(call fb_cfg,$(CPC_DIR)/ARGS.CFG,$(OUT)/cfg/cpc.cfg)
-	cd $(CPC_DIR) && '$(FBC)' -target dos -p FB/lib/dos/ -d CCP_LEGACY=$(LEGACY) @'$(OUT_ABS)/cfg/cpc.cfg' -x '$(OUT_ABS)/lib/libcpc.a'
+$(LIBDIR)/libkrnl.a: $(KRNL_OBJS) | $(LIBDIR)
+	rm -f $@
+	$(AR) rcs $@ $^
 
 # =====================================================================
 #  2. libcpnti.a : CPinti Core (C++)
@@ -111,7 +107,7 @@ CPINTI_SRCS := $(foreach d,core debug fs io network,$(wildcard $(CPINTI_DIR)/$(d
 CPINTI_ASMS := $(wildcard $(CPINTI_DIR)/core/*.S)
 CPINTI_OBJS := $(patsubst $(CPINTI_DIR)/%.cpp,$(OUT)/obj/cpinti/%.o,$(CPINTI_SRCS)) \
 	$(patsubst $(CPINTI_DIR)/%.S,$(OUT)/obj/cpinti/%.o,$(CPINTI_ASMS))
-CPINTI_FLAGS := -I $(CPINTI_DIR)/include -I build/djgpp/include \
+CPINTI_FLAGS := -I $(CPINTI_DIR)/include -I $(CPC_DIR)/Ecran -I build/djgpp/include \
 	-std=c++11 -m32 -O0 -march=i486 -g3 $(CXX_WARN) -s -DNDEBUG
 
 $(OUT)/obj/cpinti/%.o: $(CPINTI_DIR)/%.cpp
@@ -152,7 +148,7 @@ $(LIBDIR)/libXE.a: CONTRIB/XE_Loader/Lib/DJ_Debug/libXE.a | $(LIBDIR)
 	cp $< $@
 
 # =====================================================================
-#  4. libccpc.a : VM CpcdosC+, appelee par CpcdosCP.bas (CCPC.bi)
+#  4. libccpc.a : VM CpcdosC+, appelee par CpcdosCP/CCPC.cpp (ccpck.h)
 # =====================================================================
 CCPC_WARN     := -Wall -Wextra -Wpedantic -Wshadow
 CCPC_LIB_SRCS := $(wildcard CCPC/src/compiler/*.c CCPC/src/vm/*.c CCPC/src/kernel/*.c)
@@ -169,13 +165,19 @@ $(LIBDIR)/libccpc.a: $(CCPC_LIB_OBJS) | $(LIBDIR)
 # =====================================================================
 #  5. CPCLDR.EXE : edition de liens (build/Make_FB.cwMake)
 # =====================================================================
-LINK_LIBS := -l stdc++ -l cpnti -l ccpc -l XE -l pthread -l zip -l fbgfx -l png -l z -l watt
+# Bibliotheques precompilees du depot. Leur libc.a, leur libgcc.a... passent avant
+# celles de DJGPP : elles vont ensemble
+LINK_DIR  := build/FB/lib/dos
+LINK_LIBS := -lkrnl -lcpnti -lccpc -lXE -lwrp -lpthread -lzip -lpng -lz -lwatt -lstdcxx \
+	-lmesa -lOSMesa -lGLU -lstdc++ -lgcc -lc -lm
+# make LINK_STRIP= : garder les symboles, pour deboguer (29 Mo au lieu de 10)
+LINK_STRIP := -s
+# Fonctions de la libc remplacees par CPinti
+LINK_WRAP := $(foreach f,__gettimeofday gettimeofday select __dpmi_yield,-Wl,--wrap=$(f))
 
-$(CPCLDR): $(LIBDIR)/libcpc.a $(LIBDIR)/libcpnti.a $(LIBDIR)/libwrp.a $(LIBDIR)/libXE.a \
-		$(LIBDIR)/libccpc.a build/FB/ARGS.CFG build/FB/__FB__PE_CpcdosOSx_INIT___CPCDOS_INIT_1.BAS
-	$(call fb_cfg,build/FB/ARGS.CFG,$(OUT)/cfg/link.cfg)
-	cd build && '$(FBC)' -target dos -v -p '$(OUT_ABS)/lib' -p FB/lib/dos/ $(LINK_LIBS) \
-		@'$(OUT_ABS)/cfg/link.cfg' -x '$(OUT_ABS)/CPCLDR.EXE'
+$(CPCLDR): $(LIBDIR)/libkrnl.a $(LIBDIR)/libcpnti.a $(LIBDIR)/libwrp.a $(LIBDIR)/libXE.a $(LIBDIR)/libccpc.a $(CPC_DIR)/cpcdos.ld
+	$(CXX) -T $(CPC_DIR)/cpcdos.ld -L $(LIBDIR) -L $(LINK_DIR) $(LINK_WRAP) $(LINK_STRIP) \
+		-Wl,--start-group $(LINK_LIBS) -Wl,--end-group -o $@
 	@echo "==> $@"
 
 $(LIBDIR):
@@ -203,6 +205,14 @@ qemu: $(CPCLDR) | $(VM_IMAGE)
 	$(FATIMG) put $(CPCLDR) /CPCDOS/CPCLDR.EXE
 	'$(QEMU)' -name Cpcdos $(QEMU_FLAGS) $(QEMU_DISK)
 
+# La machine a sa copie de l'image, faite la premiere fois. "preparer" d'abord : il
+# refuse de continuer si la machine est allumee
+VBOX := '$(PYTHON)' tools/vbox.py '$(VBOXMANAGE)' '$(VBOX_NAME)' '$(VBOX_FOLDER)'
+virtualbox: $(CPCLDR) | $(VM_IMAGE)
+	$(VBOX) preparer '$(VM_IMAGE)' $(VBOX_FLAGS)
+	MSYS2_ARG_CONV_EXCL='/' '$(PYTHON)' tools/fatimg.py '$(VBOX_FOLDER)/$(VBOX_NAME)/cpcdos.img' put $(CPCLDR) /CPCDOS/CPCLDR.EXE
+	$(VBOX) demarrer $(VBOX_TYPE)
+
 vm-put: | $(VM_IMAGE)
 	@test -n '$(SRC)' -a -n '$(DEST)' || { echo "!! make vm-put SRC=fichier DEST=/CPCDOS/..."; exit 1; }
 	$(FATIMG) put '$(SRC)' '$(DEST)'
@@ -223,20 +233,26 @@ vm-compare: $(CPCLDR) | $(VM_IMAGE)
 	'$(PYTHON)' CCPC/tests/engines.py '$(VM_IMAGE)' '$(QEMU)' '$(CPCLDR)' '$(OUT)/compare/$(basename $(notdir $(firstword $(SCRIPT))))' \
 		$(if $(BOOT),--boot --timeout 90)$(if $(DESKTOP),--desktop --timeout 90) $(SCRIPT)
 
-# =====================================================================
-#  Test des boucles de pixels : FreeBASIC d'origine = C = assembleur
-#     Lance dans QEMU un programme DOS autonome, sans Cpcdos
-# =====================================================================
-PIXELS_TEST := $(OUT)/tests/PIXELS.EXE
-PIXELS_OBJS := $(OUT)/obj/cpinti/core/pixels.o $(OUT)/obj/cpinti/core/pixels_asm.o
+# Tous les scripts qui ont une trace de reference. NOMS="A0 G3" pour en choisir
+noyau-test: $(CPCLDR) | $(VM_IMAGE)
+	'$(PYTHON)' CCPC/tests/noyau.py '$(VM_IMAGE)' '$(QEMU)' '$(CPCLDR)' '$(OUT)/compare' $(NOMS)
 
-$(PIXELS_TEST): $(CPINTI_DIR)/tests/pixels.bas $(CPC_DIR)/Include/pixels.bi $(PIXELS_OBJS)
+# =====================================================================
+#  Programmes de test DOS autonomes, lances dans QEMU sans Cpcdos
+#     pixels : boucles de pixels, C = assembleur = resultats de reference
+#     socle  : chaines C++ du noyau
+# =====================================================================
+$(OUT)/tests/PIXELS.EXE: $(CPINTI_DIR)/tests/pixels.cpp $(OUT)/obj/cpinti/core/pixels.o $(OUT)/obj/cpinti/core/pixels_asm.o
+$(OUT)/tests/SOCLE.EXE: $(CPC_DIR)/tests/socle.cpp $(OUT)/obj/krnl/Core/chaine.o
+$(OUT)/tests/%.EXE: $(CPC_DIR)/tests/essais.h
 	@mkdir -p $(@D)
-	cd build && '$(FBC)' -target dos -lang fb -O 0 -arch 486 -gen gas -exx -p FB/lib/dos/ \
-		../$(CPINTI_DIR)/tests/pixels.bas -o '$(OUT_ABS)/tests/pixels.o' $(addprefix '$(ROOT)'/,$(PIXELS_OBJS)) -x '$(OUT_ABS)/tests/PIXELS.EXE'
+	$(CXX) $(KRNL_FLAGS) -std=gnu++17 -I $(CPC_DIR)/tests $(filter-out %.h,$^) -s -o $@
 
-pixels-test: $(PIXELS_TEST) | $(VM_IMAGE)
-	'$(PYTHON)' tools/dosrun.py '$(VM_IMAGE)' '$(QEMU)' $(PIXELS_TEST) $(PIXELS_ARGS)
+pixels-test: $(OUT)/tests/PIXELS.EXE | $(VM_IMAGE)
+	'$(PYTHON)' tools/dosrun.py '$(VM_IMAGE)' '$(QEMU)' $< $(PIXELS_ARGS)
+
+socle-test: $(OUT)/tests/SOCLE.EXE | $(VM_IMAGE)
+	'$(PYTHON)' tools/dosrun.py '$(VM_IMAGE)' '$(QEMU)' $<
 
 # =====================================================================
 #  CCPC : compilateur CpcdosC+, version pour ce PC (analyse et VM)
@@ -280,14 +296,12 @@ clean:
 config:
 	@echo "ROOT        = $(ROOT)"
 	@echo "DJGPP_ROOT  = $(DJGPP_ROOT)"
-	@echo "FBC         = $(FBC)"
 	@echo "CXX         = $(CXX)"
 	@echo "OUT         = $(OUT_ABS)"
 	@echo "INSTALL_DIR = $(INSTALL_DIR)"
 	@test -x '$(CXX)' || test -x '$(CXX).exe' || echo "!! g++ DJGPP introuvable : verifiez DJGPP_ROOT"
-	@test -f '$(FBC)' || echo "!! fbc introuvable : verifiez FBC / DJGPP_ROOT"
 
 help:
-	@sed -n '2,29p' Makefile
+	@sed -n '2,36p' Makefile
 
--include $(CPINTI_OBJS:.o=.d) $(WRP_OBJS:.o=.d) $(CCPC_LIB_OBJS:.o=.d)
+-include $(KRNL_OBJS:.o=.d) $(CPINTI_OBJS:.o=.d) $(WRP_OBJS:.o=.d) $(CCPC_LIB_OBJS:.o=.d)

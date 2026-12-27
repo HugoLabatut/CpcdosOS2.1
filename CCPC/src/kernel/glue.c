@@ -1,10 +1,6 @@
-/* Pont entre le noyau FreeBASIC et la VM (phase 3).
- *
- * ccpc_k_* : appele par le noyau, declare dans OS2.1/Cpcdos/Include/CCPC.bi.
- * ccpc_h_* : fourni par le noyau, dans OS2.1/Cpcdos/CpcdosCP/CCPC.bas.
- *
- * Les cles Cpcdos y sont des "double" de 36 bits. Aucun verrou : les threads
- * (GNU Pth) ne changent que pendant un appel a ccpc_h_*. */
+/* Pont entre le noyau et la VM : fonctions decrites dans CCPC/include/ccpck.h.
+ * Aucun verrou : les threads (GNU Pth) ne changent que pendant un appel a ccpc_h_*. */
+#include "ccpck.h"
 #include "ccpvm.h"
 #include "../compiler/internal.h"
 #include <stdlib.h>
@@ -14,21 +10,6 @@
 #include <dos.h>
 #include <go32.h>
 #include <sys/farptr.h>
-
-void ccpc_h_syscall(const char *line, double key, int level, int p1, const char *p2, void *out);
-int ccpc_h_var(const char *name, double key, void *out);
-void ccpc_h_fn(const char *name, const char *args, double key, int level, int p1, const char *p2, void *out);
-int ccpc_h_unknown(const char *line, double key);
-int ccpc_h_os(const char *name);
-int ccpc_h_thread(void);
-void ccpc_h_yield(void);
-void ccpc_h_busy(int on);
-void *ccpc_h_gui_open(double caller, double key);
-int ccpc_h_gui(void *gui, const char *ret, const char *line, double key, int level, int p1, const char *p2);
-void ccpc_h_gui_close(void *gui);
-void ccpc_h_path(const char *path, void *out);
-void ccpc_h_message(const char *code, const char *text);
-void ccpc_h_trace(const char *type, const char *a, const char *b, const char *c);
 
 /* Contexte d'un EXE/ : redirection de la sortie (Param_1, Param_2 du noyau) */
 typedef struct { int p1, busy, discreet; const char *p2; } run;
@@ -137,23 +118,44 @@ static int kernel_fn(void *user, const char *name, const char *args, const ccpvm
     return 1;
 }
 
+/* Mot-cle de la ligne et sa position, comme Reconnaitre() (CCP_CMD.cpp) */
+static void describe(ccpc_h_command *c, const ccpc_cmd *cmd, const char *line, int len)
+{
+    ccpc_str t, w;
+    int end;
+    t.p = line;
+    t.n = len;
+    end = ccpc_lindex(t, ' ');
+    c->word = 0;
+    if (len && line[0] == '@' && end >= 0) {
+        c->word = end + 1;
+        w = ccpc_sub(t, end + 1, len);
+        end = ccpc_lindex(w, ' ');
+        if (end >= 0) end += c->word;
+    }
+    w = ccpc_sub(t, 0, end >= 0 ? end : len);
+    c->cmd = cmd->index;
+    c->french = ccpc_index(w, cmd->en) < 0;
+    c->name = c->french ? cmd->fr : cmd->en;
+}
+
 static void syscall(void *user, ccpvm *m, const ccpc_cmd *cmd, const char *line, int len, const ccpvm_call *from, ccpvm_buf *ret)
 {
     run *r = from->run;
-    ccpvm_buf b = { 0, 0, 0 };
-    (void)user; (void)m; (void)cmd;
-    /* CpcdosCP_SHELL reconnait ces deux options en fin de ligne prete */
-    if (from->flags & (CCPC_PAUSE | CCPC_SAMEID)) {
-        ccpvm_puts(&b, line, len);
-        if (from->flags & CCPC_SAMEID) ccpvm_puts(&b, "\\#SAMEID", 8);
-        if (from->flags & CCPC_PAUSE) ccpvm_puts(&b, "\\#PAUSE", 7);
-        if (b.p) line = b.p;
-    }
+    ccpc_h_command c;
+    (void)user; (void)m;
+    describe(&c, cmd, line, len);
+    c.line = line;
+    c.pause = (from->flags & CCPC_PAUSE) != 0;
+    c.same_id = (from->flags & CCPC_SAMEID) != 0;
+    c.key = join(from->key);
+    c.level = from->level;
+    c.p1 = r->p1;
+    c.p2 = r->p2;
     /* Sablier : inutile pour un fichier qui n'appelle pas le noyau */
     if (!r->busy && !r->discreet) { ccpc_h_busy(1); r->busy = 1; }
     kernel_calls++;
-    ccpc_h_syscall(line, join(from->key), from->level, r->p1, r->p2, ret);
-    free(b.p);
+    ccpc_h_syscall(&c, ret);
     if (ret->n == 13 && !memcmp(ret->p, "#DISCRETION:", 12)) {
         r->discreet = ret->p[12] == '1';
         if (r->discreet == r->busy) { ccpc_h_busy(!r->busy); r->busy = !r->busy; }
@@ -259,9 +261,6 @@ int ccpc_k_init(void)
     return vm != NULL;
 }
 
-/* CCP/ /ENGINE : a 0, les EXE/ des fichiers en cours dans la VM reviennent au noyau */
-void ccpc_k_engine(int on) { if (ccpc_k_init()) ccpvm_set_delegate(vm, !on); }
-
 void ccpc_k_trace(int mode) { if (ccpc_k_init()) ccpvm_set_trace(vm, mode); }
 
 static int find(const char *s, const char *w)
@@ -282,7 +281,7 @@ const char *ccpc_k_exe(const char *param, double key, int level, int same_key, i
     run r;
     int ok, fn, at, end;
     if (!param || !ccpc_k_init()) return NULL;
-    /* Fonction du noyau : la table est a lui (Fonction_Noyau, CMD_EXE.bas) */
+    /* Fonction du noyau : la table est a lui (Fonction_Noyau, CMD_EXE.cpp) */
     fn = find(param, "/FN:");
     if (fn >= 0) {
         at = find(param + fn, "CPC.");
@@ -334,18 +333,4 @@ int ccpc_k_nth(int level, int n, const char **name) { return vm ? ccpvm_nth(vm, 
 void ccpc_k_declare(int index, const char *name, int argc, int level, const char *src)
 {
     if (name && ccpc_k_init()) ccpvm_declare(vm, index, name, argc, level, src ? src : "");
-}
-
-int ccpc_k_tid_new(double key)
-{
-    ccpvm_key k = split(key);
-    return ccpc_k_init() ? (int)ccpvm_tid_new(vm, &k) : 0;
-}
-
-void ccpc_k_tid_end(int tid, int keep) { if (vm) ccpvm_tid_end(vm, (unsigned)tid, keep); }
-
-void ccpc_k_stats(ccpvm_stats *out)
-{
-    memset(out, 0, sizeof *out);
-    if (vm) ccpvm_get_stats(vm, out);
 }

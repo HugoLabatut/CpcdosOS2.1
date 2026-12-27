@@ -1029,9 +1029,9 @@ rcode do_exe(ccpvm *vm, frame *f, const ccpc_cmd *cmd, ccpc_str line, ccpc_str p
     static const ccpvm_key nobody = { 0, 0, 0, 0, 0 };
     rcode r = R_NONE;
 
-    if ((vm->delegate && cmd) || ccpc_index(p, "/LLVM ") >= 0 || ccpc_index(p, "/PE ") >= 0 || ccpc_index(p, "/WIN32 ") >= 0 ||
+    if (ccpc_index(p, "/LLVM ") >= 0 || ccpc_index(p, "/PE ") >= 0 || ccpc_index(p, "/WIN32 ") >= 0 ||
         (amp >= 0 && ccpc_index_exact(p, " &") < 0 && ccpc_index_exact(p, "&+ ") == amp)) {
-        /* Programme PE/LLVM, nouveau thread ou ENGINE = LEGACY : au noyau de jouer */
+        /* Programme PE/LLVM ou nouveau thread : au noyau de jouer */
         if (!cmd) return R_REFUSED;
         need_exe_vars(vm, f->sc);
         f->sc->keep = 1;

@@ -107,12 +107,10 @@ void __wrap___dpmi_yield(void)
 		return;
 	}
 
-	// Section critique : les interruptions doivent rester coupees
+	// Section critique : pas d'arret du processeur, le thread doit finir vite
 	if (cpinti::gestionnaire_tache::state_SectionCritique()) return;
 
-	// L'ordonnanceur est cree pendant une section critique : sans ceci il
-	// tourne interruptions coupees, clavier et souris attendent
-	enable();
+	enable();		// un programme a pu les laisser coupees
 
 	const s64 debut = maintenant();
 	s64 age = debut - periode_debut;

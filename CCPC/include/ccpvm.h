@@ -1,7 +1,7 @@
 /* CCPVM : execution des scripts CpcdosC+ (phases 2 et 3).
  *
  * Deux moteurs partagent variables, fonctions et hote :
- *  - exact    : portage ligne a ligne de l'interpreteur FreeBASIC, qui sert de
+ *  - exact    : portage ligne a ligne de l'interpreteur FreeBASIC d'origine, qui sert de
  *               reference et de repli ;
  *  - bytecode : code compile depuis l'arbre de ccpc.h, qui repasse la main au
  *               moteur exact des qu'une valeur pourrait changer l'analyse. */
@@ -78,8 +78,6 @@ ccpvm *ccpvm_new(const ccpvm_host *host, unsigned flags);
 void ccpvm_free(ccpvm *vm);
 /* 0 : rien ; 1 : trace complete, comme le noyau ; 2 : seulement les variables */
 void ccpvm_set_trace(ccpvm *vm, int mode);
-/* 1 : les EXE/ des fichiers passent par host->syscall au lieu de rester dans la VM */
-void ccpvm_set_delegate(ccpvm *vm, int on);
 int ccpvm_tracing(const ccpvm *vm);
 void ccpvm_stop(ccpvm *vm);     /* arrete tout au prochain point de controle */
 

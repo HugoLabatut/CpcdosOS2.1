@@ -38,6 +38,11 @@ void px_colonnes_c(u32* dest, const u32* source, const int* colonnes, int nombre
 void px_retailler(u8* dest, int pas_dest, const u8* source, int pas_source,
 	const int* colonnes, int largeur, const int* lignes, int hauteur, int octets_pixel);
 
+/*  Image entiere changee de taille, sans lissage. nouveau_x, nouveau_y : la
+    taille voulue ; largeur_dest, hauteur_dest : celle de l'image dest.  */
+void px_image(u8* dest, int pas_dest, int largeur_dest, int hauteur_dest, const u8* source, int pas_source,
+	int largeur, int hauteur, int nouveau_x, int nouveau_y, int octets_pixel);
+
 /*  Une passe de flou : moyenne de 2 * rayon + 1 pixels, bords repetes. L'image
     est transposee : la ligne y devient la colonne y. "pas" en octets.  */
 void px_flou  (u32* dest, int pas_dest, const u32* source, int pas_source, int largeur, int hauteur, int rayon);

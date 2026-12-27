@@ -49,8 +49,8 @@ Observations faites dans `OS2.1/Cpcdos/CpcdosCP/` avant le projet (révision `0f
    └───────────────┬────────────────┘
                    │  ABI C (cdecl)
    ┌───────────────▼────────────────┐
-   │ Noyau Cpcdos OS2.1 (FreeBASIC) │  GUI, fichiers, réseau, CPinti
-   │  Include/CCPC.bi  (Declare)    │
+   │ Noyau Cpcdos OS2.1 (C++)       │  GUI, fichiers, réseau, CPinti
+   │  include/ccpck.h               │
    └────────────────────────────────┘
 ```
 
@@ -377,52 +377,51 @@ CCPC/
   ARCHITECTURE.md        ce document
   src/compiler/          commands.def table.c lex.c parse.c dump.c
   src/vm/                exact.c emit.c vm.c vars.c calc.c str.c
-  src/kernel/glue.c      pont avec le noyau FreeBASIC (`ccpc_k_*`, `ccpc_h_*`)
+  src/kernel/glue.c      pont avec le noyau (`ccpc_k_*`, `ccpc_h_*`)
   src/tools/             CLI : ccpc [--dump-ast] [-Wdynamic] fichier.CPC, ccpc run (exécution)
   include/ccpc.h         API publique (cdecl)
+  include/ccpck.h        interface entre le noyau et la VM
   tests/  bench/
   (règles dans le Makefile racine) → out/lib/libccpc.a (DJGPP), plus une cible hôte
 ```
 
 1. Le `Makefile` racine (GNU Make, qui remplace CWC) reçoit une étape `ccpc` → `out/lib/libccpc.a`. L'édition de liens de `CPCLDR.EXE` ajoute `-l ccpc`, et `make ccpc` construit le compilateur pour le PC, et `make ccpc-test` lance `tests/run.py`.
-2. `OS2.1/Cpcdos/Include/CCPC.bi` déclare les fonctions `ccpc_k_*` que le noyau appelle. `CpcdosCP/CCPC.bas` contient les fonctions `ccpc_h_*` que la VM appelle (commandes, `CPC.*`, chemins, threads, messages, trace).
-3. **Interrupteur** : la VM est le moteur par défaut depuis la phase 6, y compris pour `KRNL.CPC`. `CCP/ /ENGINE = LEGACY` revient à l'ancien interpréteur pour les fichiers lancés **ensuite** ; un fichier en cours finit avec son moteur. Sans valeur, la commande affiche le moteur actif. `make LEGACY=0` construit un noyau sans l'ancien interpréteur : la valeur `LEGACY` y est refusée.
-4. **Syscalls** : chaque `SYSCALL` dont le handler n'est pas encore porté appelle `CpcdosCP_SHELL()` avec la ligne **déjà substituée et pré-découpée**. La VM supprime ainsi le coût du parsing, des variables et du contrôle de flux, tout en réutilisant l'implémentation existante des commandes. Les commandes sont des méthodes FreeBASIC séparées (§10.2).
+2. `include/ccpck.h` déclare les fonctions `ccpc_k_*` que le noyau appelle et les `ccpc_h_*` que la VM appelle. `CpcdosCP/CCPC.cpp` contient les fonctions `ccpc_h_*` que la VM appelle (commandes, `CPC.*`, chemins, threads, messages, trace).
+3. **Moteur** : la VM exécute tous les fichiers, y compris `KRNL.CPC`. L'ancien interpréteur et son interrupteur `CCP/ /ENGINE = LEGACY` ont été retirés avec le FreeBASIC (`OS2.1/Cpcdos/PORTAGE.md`, étape 7). `CCP/ /ENGINE` répond toujours `VM`.
+4. **Syscalls** : chaque `SYSCALL` donne au noyau la commande **déjà substituée et découpée**, et le noyau appelle directement sa méthode. La VM supprime ainsi le coût du parsing, des variables et du contrôle de flux, tout en réutilisant l'implémentation existante des commandes. Les commandes sont des méthodes C++ séparées (§10.2).
 
 ### 10.1 Ce qui est en place (phases 3 et 4)
 
 - **Point d'entrée** : `Cmd_Exe()` donne ses paramètres à `ccpc_k_exe`. `NULL` en retour signifie que le noyau doit faire le travail : programme PE ou LLVM, nouveau thread, fonction `CPC.*`.
-- **Ligne prête** : la VM rappelle `CpcdosCP_SHELL` avec `Param_1 = _CCPC_LIGNE_PRETE - Param_1`. Le noyau saute alors les commentaires, les options `\#…`, `/F:`, la substitution, `/C()` et la trace `C`, déjà faits.
-- **Objets graphiques** (phase 4) : la VM exécute aussi les fichiers qui en contiennent. L'état d'un objet en cours de description et le traitement des retours `IUG:…` sont sortis de `CpcdosCP_SHELL` vers `CpcdosCP/CCP_IUG.bas` (type `_CCP_IUG__`), utilisé par les deux moteurs. La VM y accède par trois rappels, `gui_open`, `gui` et `gui_close`.
+- **Appel direct** : la VM remplit un `ccpc_h_command` (numéro, nom, paramètres, sortie) et appelle `ccpc_h_syscall()`. Le noyau ne refait ni la recherche de la commande, ni les commentaires, les options `\#…`, `/F:`, la substitution, `/C()` et la trace `C`.
+- **Objets graphiques** (phase 4) : la VM exécute aussi les fichiers qui en contiennent. L'état d'un objet en cours de description et le traitement des retours `IUG:…` sont sortis de `CpcdosCP_SHELL` vers `CpcdosCP/CCP_IUG.cpp` (type `_CCP_IUG__`). La VM y accède par trois rappels, `gui_open`, `gui` et `gui_close`.
 - **Thème graphique** : ses quelque 60 variables ne sont lues que si le fichier ou la fonction contient un bloc graphique, et non plus à chaque `EXE/`.
 - **Événements** : le noyau les lance par `EXE/ fichier /FN:objet.Evenement()`. Ils profitent donc du cache de fichiers compilés, sans mécanisme de plus.
-- **Variables** : une seule table, dans la VM, pour les deux moteurs. `Gest_variables_*` n'est plus qu'une façade. Les limites de 1 024 variables par niveau disparaissent.
+- **Variables** : une seule table, dans la VM. `Gest_variables_*` n'est plus qu'une façade. Les limites de 1 024 variables par niveau disparaissent.
 - **Fonctions** : la table du noyau reste la référence ; `DECLARE/` en envoie une copie à la VM.
-- **TID** : avec le moteur VM, chaque fichier reçoit un TID unique, au lieu d'un nombre au hasard qui pouvait être celui d'un autre fichier en cours.
+- **TID** : chaque fichier reçoit un TID unique, au lieu d'un nombre au hasard qui pouvait être celui d'un autre fichier en cours.
 - **Main rendue aux autres threads** : l'ancien moteur le fait toutes les 25 lignes, et chaque passage peut attendre l'horloge de la machine. La VM le fait une fois par battement d'horloge (55 ms).
 - **Fichiers en cache** : date et taille sont relues après chaque retour au noyau, seul moment où un fichier peut changer. Un fichier de moins de 4 s est toujours relu.
-- **Handles d'objets** : le noyau les tirait au hasard entre 100 et 999, sans contrôle ; deux objets pouvaient avoir le même. `Generer_Handle()` ne redonne plus un numéro déjà attribué. Cela vaut pour les deux moteurs.
+- **Handles d'objets** : le noyau les tirait au hasard entre 100 et 999, sans contrôle ; deux objets pouvaient avoir le même. `Generer_Handle()` ne redonne plus un numéro déjà attribué.
 
 ### 10.2 Découpage des commandes (phase 6)
 
-`CpcdosCP_SHELL` était une seule fonction de 19 450 lignes, qui comparait la commande à 69 sections l'une après l'autre. Elle ne fait plus que remplir un contexte, le type `_CCP_CMD__` (`Include/CCP_CMD.bi`), et le lancer.
+`CpcdosCP_SHELL` était une seule fonction de 19 450 lignes, qui comparait la commande à 69 sections l'une après l'autre. Elle ne fait plus que remplir un contexte, le type `_CCP_CMD__` (`Include/types.h`), et le lancer.
 
 | Fichier de `CpcdosCP/` | Contenu |
 |---|---|
-| `CCP_CMD.bas` | Préparation de la ligne, recherche de la commande, appel direct par numéro, aide, erreurs |
-| `CMD_CONS.bas` | `HELP/` `REM/` `CLS/` `TXT/` `LOC/` `STOPK/` `COLORF/` `COLORB/` `MSGBOX/` |
-| `CMD_FICH.bas` | `DELETE/` `COPY/` `RENAME/` `FOLDER/` `DIR/` `DECOMPRESS/` `OPEN/` `WRITE/` |
-| `CMD_FLUX.bas` | `SET/` `DECLARE/` `FUNCTION/` `RETURN/` `IF/` `END/` `STOP/` `GOTO/` |
-| `CMD_OBJ.bas` | `GUI/` `CREATE/` `REFRESH/` `CLOSE/` et les neuf types d'objets |
-| `CMD_PROP.bas` | Les vingt propriétés (`.title`, `.px`…) |
-| `CMD_RES.bas` | `PING/` `DOWNLOAD/` `SERVER/` `CLIENT/` |
-| `CMD_SYS.bas` | `CCP/` `SYS/` `START/` `LOGIN/` `CMD/` `DOS/` |
-| `CMD_EXE.bas` | `EXE/` : VM, programmes PE et LLVM, threads, fonctions `CPC.*` appelées hors d'un fichier |
-| `LEGACY.bas` | L'ancien interpréteur de fichiers, absent avec `LEGACY=0` |
+| `CCP_CMD.cpp` | Préparation de la ligne, recherche de la commande, appel direct par numéro, aide, erreurs |
+| `CMD_CONS.cpp` | `HELP/` `REM/` `CLS/` `TXT/` `LOC/` `STOPK/` `COLORF/` `COLORB/` `MSGBOX/` |
+| `CMD_FICH.cpp` | `DELETE/` `COPY/` `RENAME/` `FOLDER/` `DIR/` `DECOMPRESS/` `OPEN/` `WRITE/` |
+| `CMD_FLUX.cpp` | `SET/` `DECLARE/` `FUNCTION/` `RETURN/` `IF/` `END/` `STOP/` `GOTO/` |
+| `CMD_OBJ.cpp` | `GUI/` `CREATE/` `REFRESH/` `CLOSE/` et les neuf types d'objets |
+| `CMD_PROP.cpp` | Les vingt propriétés (`.title`, `.px`…) |
+| `CMD_RES.cpp` | `PING/` `DOWNLOAD/` `SERVER/` `CLIENT/` |
+| `CMD_SYS.cpp` | `CCP/` `SYS/` `START/` `LOGIN/` `CMD/` `DOS/` |
+| `CMD_EXE.cpp` | `EXE/` : VM, programmes PE et LLVM, threads, fonctions `CPC.*` appelées hors d'un fichier |
 
 - **Une commande = une méthode**, `Cmd_Txt()` par exemple. Ses variables communes sont les champs du contexte, avec les noms d'origine : le corps des commandes n'a pas changé. `Lire_Param()` remplace l'en-tête qui était recopié dans chaque section.
-- **Ajouter une commande** : l'ajouter à `CCP_Noms` et à `Appeler()` dans `CCP_CMD.bas`, déclarer sa méthode dans `CCP_CMD.bi`, son mot dans `_INIT_CpcdosCP_CMD()` et dans `CCPC/src/compiler/commands.def`.
-- **Moteur changé en cours de route** : `ccpc_k_engine()` prévient la VM, qui rend alors au noyau les `EXE/` des fichiers qu'elle exécute.
+- **Ajouter une commande** : l'ajouter à la table `COMMANDES` de `CCP_CMD.cpp`, déclarer sa méthode dans `Include/types.h`, son mot dans `_INIT_CpcdosCP_CMD()` et dans `CCPC/src/compiler/commands.def`.
 - **`LOGIN/`** ne répond pas, comme avant : son nom est comparé en majuscules à un mot mis en minuscules.
 
 Différence visible : avec `DEBUG` actif, les messages « `[SHELL CC+] > …` » n'apparaissent pas pour les lignes exécutées dans la VM.

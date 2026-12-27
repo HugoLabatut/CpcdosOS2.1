@@ -44,6 +44,43 @@ template <class T> void retailler(u8* dest, int pas_dest, const u8* source, int 
 	}
 }
 
+int arrondi(long double x)
+{
+	int n;
+	asm("fistpl %0" : "=m"(n) : "t"(x) : "st");
+	return n;
+}
+
+/*  Le pixel suivant est ecrit aussi, sauf au bord de la source : c'est ce que
+    donnait "Put (position), source, (origine)-(origine + 1), PSet"  */
+void poser(int* p, const int* fin, int origine, int taille)
+{
+	if (p >= fin) return;
+	const int dernier = taille - 1;
+	if (origine > dernier) origine = dernier;
+	*p++ = origine;
+	if (p != fin) *p = origine < dernier ? origine + 1 : -1;
+}
+
+// Pour chaque pixel de la destination, celui de la source (-1 : aucun)
+void tracer_carte(int* carte, int nombre, int taille, int nouveau, int debut)
+{
+	for (int i = 0; i < nombre; i++) carte[i] = -1;
+	const int* fin = carte + nombre;
+	if (nouveau < taille) {
+		// volatile : arrondir a 32 bits a chaque pas, sinon d'autres pixels sont choisis
+		const volatile float pas = static_cast<float>(static_cast<double>(taille) / nouveau);
+		for (volatile float x = static_cast<float>(debut); x <= static_cast<float>(taille); x = x + pas)
+			poser(carte++, fin, arrondi(x), taille);
+	} else if (nouveau > taille) {
+		// long double : a mi-chemin entre deux pixels, le dernier bit decide
+		const long double rapport = static_cast<long double>(nouveau) / taille;
+		for (int i = 0; i <= nouveau; i++) poser(carte++, fin, arrondi(static_cast<long double>(i) / rapport), taille);
+	} else {
+		for (int i = 0; i < nombre && i < taille; i++) carte[i] = i;
+	}
+}
+
 } // namespace
 
 void px_rvba_c(u32* dest, const u8* s, int nombre)
@@ -110,6 +147,21 @@ void px_retailler(u8* dest, int pas_dest, const u8* source, int pas_source,
 	}
 	else if (octets_pixel == 2) retailler<unsigned short>(dest, pas_dest, source, pas_source, colonnes, largeur, lignes, hauteur);
 	else if (octets_pixel == 1) retailler<u8>(dest, pas_dest, source, pas_source, colonnes, largeur, lignes, hauteur);
+}
+
+void px_image(u8* dest, int pas_dest, int largeur_dest, int hauteur_dest, const u8* source, int pas_source,
+	int largeur, int hauteur, int nouveau_x, int nouveau_y, int octets_pixel)
+{
+	if (nouveau_x == largeur && nouveau_y == hauteur) return;
+	int* colonnes = static_cast<int*>(malloc(static_cast<size_t>(largeur_dest + hauteur_dest) * sizeof(int)));
+	if (colonnes == NULL) return;
+	int* lignes = colonnes + largeur_dest;
+
+	// Une reduction en largeur part de la 2e colonne, sauf si la hauteur augmente
+	tracer_carte(colonnes, largeur_dest, largeur, nouveau_x, nouveau_y > hauteur ? 0 : 1);
+	tracer_carte(lignes, hauteur_dest, hauteur, nouveau_y, 0);
+	px_retailler(dest, pas_dest, source, pas_source, colonnes, largeur_dest, lignes, hauteur_dest, octets_pixel);
+	free(colonnes);
 }
 
 void px_flou_c(u32* dest, int pas_dest, const u32* source, int pas_source, int largeur, int hauteur, int rayon)
